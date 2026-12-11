@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:uniceps/app/data/models/account_models/payment_response.dart';
 import 'package:uniceps/app/data/models/account_models/plan_item_model.dart';
@@ -76,8 +77,7 @@ class AccountRepo implements IAccountService {
   @override
   Future<Either<Failure, Unit>> logout() async {
     try {
-      await _localSource.logout();
-      await _tokenService.deleteAccessToken();
+      await Future.wait([_localSource.logout(), GoogleSignIn.instance.signOut(), _tokenService.deleteAccessToken()]);
       return const Right(unit);
     } catch (e) {
       return Left(DatabaseFailure(errorMsg: e.toString()));

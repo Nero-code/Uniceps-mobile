@@ -3,6 +3,7 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:async' as _i5;
 import 'dart:typed_data' as _i13;
 
@@ -428,6 +429,12 @@ class MockLogger extends _i1.Mock implements _i14.Logger {
       [level, message],
       {#time: time, #error: error, #stackTrace: stackTrace},
     ),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void logEvent(_i14.LogEvent? logEvent) => super.noSuchMethod(
+    Invocation.method(#logEvent, [logEvent]),
     returnValueForMissingStub: null,
   );
 

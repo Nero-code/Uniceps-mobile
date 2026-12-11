@@ -63,6 +63,8 @@ class StopwatchCubit extends Cubit<StopwatchState> {
     return "$hours:$minutes:$seconds";
   }
 
+  int get stopwatchTime => stopwatch.elapsedMilliseconds;
+
   @override
   Future<void> close() async {
     stopwatch.reset();

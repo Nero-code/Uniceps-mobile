@@ -12,6 +12,7 @@ import 'package:uniceps/app/data/sources/local/tables/routine/exercises_table.da
 import 'package:uniceps/app/data/sources/local/tables/routine/routine_items_table.dart';
 import 'package:uniceps/app/data/sources/local/tables/routine/routines_table.dart';
 import 'package:uniceps/app/data/sources/local/tables/routine/sets_table.dart';
+import 'package:uniceps/core/constants/constants.dart';
 
 import '../../../domain/classes/account_entities/account.dart';
 
@@ -64,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 }
 
 extension Migrations on GeneratedDatabase {
@@ -178,5 +179,56 @@ extension Migrations on GeneratedDatabase {
     from6To7: (m, schema) async {
       await m.addColumn(schema.exercises, schema.exercises.mediaVersion);
     },
+    from7To8: (m, schema) async {
+      await m.addColumn(schema.accounts, schema.accounts.provider);
+    },
   );
 }
+
+// name: Staging Build
+//
+// on:
+// push:
+// branches:
+// - staging
+//
+// jobs:
+// build:
+// runs-on: ubuntu-latest
+//
+// steps:
+// - name: Checkout Code
+// uses: actions/checkout@v4
+//
+// - name: Set up Java 21
+// uses: actions/setup-java@v3
+// with:
+// distribution: 'zulu'
+// java-version: '21'
+//
+// - name: Set up Flutter
+// uses: subosito/flutter-action@v2
+// with:
+// channel: 'stable'
+//
+// # Create native Google Services file from GitHub Secrets
+// - name: Create Native Sensitive Files
+// run: |
+// mkdir -p android/app/src/staging/
+// echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/src/staging/google-services.json
+//
+// - name: Install Dependencies
+// run: flutter pub get
+//
+// # Build using the root config file tracked in git
+// - name: Build Staging APK
+// run: |
+// flutter build apk --release --flavor staging \
+// --dart-define-from-file=config_staging.json
+//
+// - name: Upload APK Artifact
+// uses: actions/upload-artifact@v4
+// with:
+// name: staging-apk
+// path: build/app/outputs/flutter-apk/app-staging-release.apk
+// retention-days: 90

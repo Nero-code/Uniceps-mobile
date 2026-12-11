@@ -32,8 +32,6 @@ class EmailAuthRepo implements IOTPAuthRepo {
 
   final Logger _logger;
 
-  Account? tempAccount;
-
   @override
   Future<Either<AuthFailure, bool>> verifyCredential({required String credential}) async {
     if (await connection.hasConnection) {
@@ -61,7 +59,13 @@ class EmailAuthRepo implements IOTPAuthRepo {
         await Future.wait([
           tokenService.saveAccessToken(res['token'], DateTime.parse(res['expiresAt'] as String)),
           accountLocalSource.saveUserAccount(
-            AccountModel(uid: res['id'], email: credential, createdAt: DateTime.now(), type: accountType),
+            AccountModel(
+              uid: res['id'],
+              email: credential,
+              createdAt: DateTime.now(),
+              type: accountType,
+              provider: .email,
+            ),
           ),
         ]);
 

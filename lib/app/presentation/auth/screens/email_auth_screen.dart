@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:uniceps/app/presentation/auth/bloc/auth_bloc.dart';
 import 'package:uniceps/app/presentation/blocs/account/account_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/membership/membership_bloc.dart';
@@ -177,6 +178,31 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                           fontSize: 16,
                         ),
                       ),
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Row(
+                    mainAxisAlignment: .spaceBetween,
+                    spacing: 5,
+                    children: [
+                      Expanded(child: Divider()),
+                      Text(locale.or),
+                      Expanded(child: Divider()),
+                    ],
+                  ),
+                  SizedBox(height: 5),
+                  SizedBox(
+                    width: screen.width,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red.shade400,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () {
+                        context.read<AuthBloc>().add(const .requestGoogleAuth());
+                      },
+                      icon: const FaIcon(FontAwesomeIcons.google),
+                      label: const Text('Signin with Google'),
                     ),
                   ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniceps/app/presentation/blocs/account/account_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/app_config/app_config_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/exercise_lib/lib_sync_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/membership/membership_bloc.dart';
@@ -82,10 +83,24 @@ class _HomeScreenState extends State<HomeScreen> {
             listener: (context, state) => state.whenOrNull(
               loaded: (m) {
                 if (!m.isNotified) {
-                  showDialog(context: context, builder: (_) => const MembershipCongratsDialog());
+                  showDialog(
+                    context: context,
+                    builder: (_) => MembershipCongratsDialog(membership: m),
+                  );
                   context.read<MembershipBloc>().add(const MembershipEvent.notifyNewMembership());
                 }
                 return;
+              },
+            ),
+          ),
+          BlocListener<AccountCubit, AccountState>(
+            child: const SizedBox(),
+            listenWhen: (p, c) => p.maybeWhen(orElse: () => true, hasAccount: (account) => false),
+            listener: (context, state) => state.whenOrNull(
+              unauthenticated: () => context.read<AccountCubit>().attemptLightweightGoogleAuth(),
+              hasAccount: (account) {
+                context.read<MembershipBloc>().add(const MembershipEvent.getCurrentPlan());
+                context.read<ProfileCubit>().syncProfile();
               },
             ),
           ),

@@ -74,6 +74,26 @@ class SimpleTokenService {
     }
   }
 
+  Future<void> validateToken() async {
+    _logger.i('Validating Token...');
+    final token = await _storage.read(key: _accessTokenKey);
+    final expirationDateString = await _storage.read(key: _expirationDate);
+    _logger.t('token: ${token?.length},\nexpirationDate: $expirationDateString)');
+    if (token == null || token.isEmpty || expirationDateString == null || expirationDateString.isEmpty) {
+      _logger.i('Token not found!');
+      return;
+    }
+    final expirationDate = DateTime.parse(expirationDateString);
+    if (expirationDate.difference(DateTime.now()).inDays < 0) {
+      _logger.i('Token Expired!');
+      return; // Expired
+    }
+    await _client.get(
+      Uri.https(ApiRoutes.domain, ApiRoutes.validateToken),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+  }
+
   Future<void> deleteAccessToken() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _expirationDate);

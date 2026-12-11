@@ -47,6 +47,7 @@ class NotificationService {
     bool autoCancel = true,
     bool usesChronometer = false,
     String? payload,
+    int? when,
   }) async {
     final androidDetails = AndroidNotificationDetails(
       'default_channel',
@@ -58,6 +59,7 @@ class NotificationService {
       ongoing: ongoing, // 👈 makes it non-dismissible
       autoCancel: autoCancel, // 👈 prevents swipe dismissal
       usesChronometer: usesChronometer,
+      when: when,
     );
 
     await _notificationsPlugin.show(id, title, body, NotificationDetails(android: androidDetails), payload: payload);

@@ -45,12 +45,15 @@ class _PracticeScreenState extends State<PracticeScreen> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final locale = AppLocalizations.of(context)!;
     if (state == AppLifecycleState.paused) {
+      final createdAt = context.read<SessionBloc>().state.whenOrNull(loaded: (session) => session.createdAt);
       context.read<StopwatchCubit>().resetStopwatch();
       NotificationService.showNotification(
         id: 0,
         title: widget.dayName,
         body: locale.practiceNotificationBody,
         onlyAlertOnce: true,
+        usesChronometer: true,
+        when: createdAt?.millisecondsSinceEpoch,
       );
     }
     if (state == AppLifecycleState.resumed) {

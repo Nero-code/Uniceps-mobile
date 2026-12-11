@@ -31,6 +31,7 @@ import 'package:uniceps/app/data/sources/local/database.dart';
 import 'package:uniceps/app/data/sources/remote/dal_account/account_remote_source.dart';
 import 'package:uniceps/app/data/sources/remote/dal_auth/auth_contracts.dart';
 import 'package:uniceps/app/data/sources/remote/dal_auth/email_auth_remote_source.dart';
+import 'package:uniceps/app/data/sources/remote/dal_auth/google_sign_in_source.dart';
 import 'package:uniceps/app/data/sources/remote/dal_diet/diet_remote_source.dart';
 import 'package:uniceps/app/data/sources/remote/dal_profile/measurements_remote_source.dart';
 import 'package:uniceps/app/data/sources/remote/dal_profile/profile_remote_source.dart';
@@ -38,6 +39,7 @@ import 'package:uniceps/app/data/sources/remote/dal_routine/exercises_remote_sou
 import 'package:uniceps/app/data/sources/remote/dal_routine/routines_remote_source.dart';
 import 'package:uniceps/app/data/stores/account/account_repo.dart';
 import 'package:uniceps/app/data/stores/auth/email_auth_repo.dart';
+import 'package:uniceps/app/data/stores/auth/google_auth_repo.dart';
 import 'package:uniceps/app/data/stores/diet/diet_repo.dart';
 import 'package:uniceps/app/data/stores/measurement/measurements_repo.dart';
 import 'package:uniceps/app/data/stores/performance/performance_repo.dart';
@@ -49,7 +51,7 @@ import 'package:uniceps/app/data/stores/routine/routine_items_repo.dart';
 import 'package:uniceps/app/data/stores/routine/routine_sets_repo.dart';
 import 'package:uniceps/app/data/stores/routine/routine_with_heat_repo.dart';
 import 'package:uniceps/app/domain/commands/account_usecases/account_usecases.dart';
-import 'package:uniceps/app/domain/commands/auth_usecases/otp_usecases.dart';
+import 'package:uniceps/app/domain/commands/auth_usecases/auth_usecases.dart';
 import 'package:uniceps/app/domain/commands/diet/diet_commands.dart';
 import 'package:uniceps/app/domain/commands/measurement_usecases/measurement_commands.dart';
 import 'package:uniceps/app/domain/commands/performance_usecases/performance_commands.dart';
@@ -184,6 +186,7 @@ Future<void> init() async {
   ///
   //
 
+  sl.registerLazySingleton<IOAuthSource>(() => GoogleSignInSource(client: sl()));
   sl.registerLazySingleton<IAccountRemoteSource>(() => AccountRemoteSource(clientHelper: sl()));
   sl.registerLazySingleton<IMeasurementsRemoteSource>(() => MeasurementsRemoteSource(clientHelper: sl()));
   sl.registerLazySingleton<IProfileRemoteSource>(() => ProfileRemoteSource(client: sl()));
@@ -231,6 +234,9 @@ Future<void> init() async {
       logger: sl(),
     ),
   );
+  sl.registerLazySingleton<IOAuthRepo>(
+    () => GoogleAuthRepo(tokenService: sl(), accountLocalSource: sl(), googleSignIn: sl()),
+  );
   sl.registerLazySingleton<IAccountService>(
     () => AccountRepo(localSource: sl(), remoteSource: sl(), checker: sl(), tokenService: sl(), logger: sl()),
   );
@@ -269,7 +275,7 @@ Future<void> init() async {
   sl.registerFactory(() => RoutineItemsCommands(repo: sl()));
   sl.registerFactory(() => RoutineSetsCommands(repo: sl()));
   sl.registerFactory(() => ExercisesCommands(repo: sl()));
-  sl.registerFactory(() => OtpUsecases(repo: sl()));
+  sl.registerFactory(() => AuthUsecases(repo: sl(), oAuthRepo: sl()));
   sl.registerFactory(() => MeasurementCommands(repo: sl()));
 
   sl.registerFactory(() => PerformanceCommands(repo: sl()));

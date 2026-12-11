@@ -109,3 +109,8 @@ enum RoutineLevel {
 RoutineLevel parseRoutineLevel(int val) => RoutineLevel.values.firstWhere((g) => g.val == val);
 
 enum ThemeType { light, dark }
+
+enum AuthProvider { email, google }
+
+AuthProvider parseAuthProvider(String p) =>
+    AuthProvider.values.firstWhere((provider) => p == provider.name, orElse: () => .email);
