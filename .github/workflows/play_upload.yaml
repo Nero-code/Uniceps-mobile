@@ -33,9 +33,7 @@ jobs:
       - name: Create Config Files
         run: |
           mkdir -p android/app/src/prod/
-          mkdir -p assets/config/
           echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/src/prod/google-services.json
-          echo '${{ secrets.ENV_CONFIG_JSON }}' > assets/config/config_prod.json
           
       # Decodes the keystore from secrets into a temporary file for the build
       - name: Decode Keystore
@@ -47,7 +45,7 @@ jobs:
         run: |
           flutter build appbundle --release \
             --flavor prod \
-            --dart-define-from-file=assets/config/config_prod.json \
+            --dart-define-from-file=config_prod.json \
             --build-number=$(( ${{ github.run_number }} + 4 ))
         env:
           PROPERTIES_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
