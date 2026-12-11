@@ -82,6 +82,8 @@ dependencies:
   pool: ^1.5.2
   vector_math: ^2.2.0
   font_awesome_flutter: ^11.0.0
+  workmanager: ^0.10.10
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

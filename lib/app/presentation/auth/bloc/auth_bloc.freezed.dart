@@ -14,61 +14,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthEvent {
 
- String get email;
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$AuthEventCopyWith<AuthEvent> get copyWith => _$AuthEventCopyWithImpl<AuthEvent>(this as AuthEvent, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEvent&&(identical(other.email, email) || other.email == email));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEvent);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,email);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthEvent(email: $email)';
+  return 'AuthEvent()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $AuthEventCopyWith<$Res>  {
-  factory $AuthEventCopyWith(AuthEvent value, $Res Function(AuthEvent) _then) = _$AuthEventCopyWithImpl;
-@useResult
-$Res call({
- String email
-});
-
-
-
-
-}
-/// @nodoc
-class _$AuthEventCopyWithImpl<$Res>
-    implements $AuthEventCopyWith<$Res> {
-  _$AuthEventCopyWithImpl(this._self, this._then);
-
-  final AuthEvent _self;
-  final $Res Function(AuthEvent) _then;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? email = null,}) {
-  return _then(_self.copyWith(
-email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
+class $AuthEventCopyWith<$Res>  {
+$AuthEventCopyWith(AuthEvent _, $Res Function(AuthEvent) __);
 }
 
 
@@ -86,12 +55,13 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _RequestEmailAuth value)?  requestEmailAuth,TResult Function( _VerifyCode value)?  verifyCode,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _RequestEmailAuth value)?  requestEmailAuth,TResult Function( _VerifyCode value)?  verifyCode,TResult Function( _RequestGoogleAuth value)?  requestGoogleAuth,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _RequestEmailAuth() when requestEmailAuth != null:
 return requestEmailAuth(_that);case _VerifyCode() when verifyCode != null:
-return verifyCode(_that);case _:
+return verifyCode(_that);case _RequestGoogleAuth() when requestGoogleAuth != null:
+return requestGoogleAuth(_that);case _:
   return orElse();
 
 }
@@ -109,12 +79,13 @@ return verifyCode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _RequestEmailAuth value)  requestEmailAuth,required TResult Function( _VerifyCode value)  verifyCode,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _RequestEmailAuth value)  requestEmailAuth,required TResult Function( _VerifyCode value)  verifyCode,required TResult Function( _RequestGoogleAuth value)  requestGoogleAuth,}){
 final _that = this;
 switch (_that) {
 case _RequestEmailAuth():
 return requestEmailAuth(_that);case _VerifyCode():
-return verifyCode(_that);case _:
+return verifyCode(_that);case _RequestGoogleAuth():
+return requestGoogleAuth(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -131,12 +102,13 @@ return verifyCode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _RequestEmailAuth value)?  requestEmailAuth,TResult? Function( _VerifyCode value)?  verifyCode,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _RequestEmailAuth value)?  requestEmailAuth,TResult? Function( _VerifyCode value)?  verifyCode,TResult? Function( _RequestGoogleAuth value)?  requestGoogleAuth,}){
 final _that = this;
 switch (_that) {
 case _RequestEmailAuth() when requestEmailAuth != null:
 return requestEmailAuth(_that);case _VerifyCode() when verifyCode != null:
-return verifyCode(_that);case _:
+return verifyCode(_that);case _RequestGoogleAuth() when requestGoogleAuth != null:
+return requestGoogleAuth(_that);case _:
   return null;
 
 }
@@ -153,11 +125,12 @@ return verifyCode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email)?  requestEmailAuth,TResult Function( String email,  String code)?  verifyCode,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email)?  requestEmailAuth,TResult Function( String email,  String code)?  verifyCode,TResult Function()?  requestGoogleAuth,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RequestEmailAuth() when requestEmailAuth != null:
 return requestEmailAuth(_that.email);case _VerifyCode() when verifyCode != null:
-return verifyCode(_that.email,_that.code);case _:
+return verifyCode(_that.email,_that.code);case _RequestGoogleAuth() when requestGoogleAuth != null:
+return requestGoogleAuth();case _:
   return orElse();
 
 }
@@ -175,11 +148,12 @@ return verifyCode(_that.email,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email)  requestEmailAuth,required TResult Function( String email,  String code)  verifyCode,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email)  requestEmailAuth,required TResult Function( String email,  String code)  verifyCode,required TResult Function()  requestGoogleAuth,}) {final _that = this;
 switch (_that) {
 case _RequestEmailAuth():
 return requestEmailAuth(_that.email);case _VerifyCode():
-return verifyCode(_that.email,_that.code);case _:
+return verifyCode(_that.email,_that.code);case _RequestGoogleAuth():
+return requestGoogleAuth();case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,11 +170,12 @@ return verifyCode(_that.email,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email)?  requestEmailAuth,TResult? Function( String email,  String code)?  verifyCode,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email)?  requestEmailAuth,TResult? Function( String email,  String code)?  verifyCode,TResult? Function()?  requestGoogleAuth,}) {final _that = this;
 switch (_that) {
 case _RequestEmailAuth() when requestEmailAuth != null:
 return requestEmailAuth(_that.email);case _VerifyCode() when verifyCode != null:
-return verifyCode(_that.email,_that.code);case _:
+return verifyCode(_that.email,_that.code);case _RequestGoogleAuth() when requestGoogleAuth != null:
+return requestGoogleAuth();case _:
   return null;
 
 }
@@ -215,11 +190,11 @@ class _RequestEmailAuth implements AuthEvent {
   const _RequestEmailAuth(this.email);
   
 
-@override final  String email;
+ final  String email;
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$RequestEmailAuthCopyWith<_RequestEmailAuth> get copyWith => __$RequestEmailAuthCopyWithImpl<_RequestEmailAuth>(this, _$identity);
 
@@ -245,7 +220,7 @@ String toString() {
 /// @nodoc
 abstract mixin class _$RequestEmailAuthCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
   factory _$RequestEmailAuthCopyWith(_RequestEmailAuth value, $Res Function(_RequestEmailAuth) _then) = __$RequestEmailAuthCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  String email
 });
@@ -264,7 +239,7 @@ class __$RequestEmailAuthCopyWithImpl<$Res>
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? email = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? email = null,}) {
   return _then(_RequestEmailAuth(
 null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,
@@ -281,12 +256,12 @@ class _VerifyCode implements AuthEvent {
   const _VerifyCode(this.email, this.code);
   
 
-@override final  String email;
+ final  String email;
  final  String code;
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$VerifyCodeCopyWith<_VerifyCode> get copyWith => __$VerifyCodeCopyWithImpl<_VerifyCode>(this, _$identity);
 
@@ -312,7 +287,7 @@ String toString() {
 /// @nodoc
 abstract mixin class _$VerifyCodeCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
   factory _$VerifyCodeCopyWith(_VerifyCode value, $Res Function(_VerifyCode) _then) = __$VerifyCodeCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  String email, String code
 });
@@ -331,7 +306,7 @@ class __$VerifyCodeCopyWithImpl<$Res>
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? code = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? email = null,Object? code = null,}) {
   return _then(_VerifyCode(
 null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
@@ -341,6 +316,38 @@ as String,
 
 
 }
+
+/// @nodoc
+
+
+class _RequestGoogleAuth implements AuthEvent {
+  const _RequestGoogleAuth();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestGoogleAuth);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AuthEvent.requestGoogleAuth()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 mixin _$AuthState {

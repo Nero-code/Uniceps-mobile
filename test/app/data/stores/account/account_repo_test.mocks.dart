@@ -3,6 +3,7 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:async' as _i7;
 
 import 'package:logger/logger.dart' as _i12;
@@ -246,6 +247,15 @@ class MockSimpleTokenService extends _i1.Mock
           as _i7.Future<void>);
 
   @override
+  _i7.Future<void> validateToken() =>
+      (super.noSuchMethod(
+            Invocation.method(#validateToken, []),
+            returnValue: _i7.Future<void>.value(),
+            returnValueForMissingStub: _i7.Future<void>.value(),
+          )
+          as _i7.Future<void>);
+
+  @override
   _i7.Future<void> deleteAccessToken() =>
       (super.noSuchMethod(
             Invocation.method(#deleteAccessToken, []),
@@ -404,6 +414,12 @@ class MockLogger extends _i1.Mock implements _i12.Logger {
       [level, message],
       {#time: time, #error: error, #stackTrace: stackTrace},
     ),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void logEvent(_i12.LogEvent? logEvent) => super.noSuchMethod(
+    Invocation.method(#logEvent, [logEvent]),
     returnValueForMissingStub: null,
   );
 
