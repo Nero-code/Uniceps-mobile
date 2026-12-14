@@ -12,21 +12,9 @@ import 'package:uniceps/l10n/app_localizations.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
-  Future<void> requestNotificationSettings() async {
-    await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      announcement: false,
-      badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
-      sound: true,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
-    requestNotificationSettings();
     final logger = sl<Logger>();
     final l10n = AppLocalizations.of(context)!;
     return MultiBlocProvider(

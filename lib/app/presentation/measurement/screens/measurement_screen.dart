@@ -45,7 +45,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> with TickerProvid
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return BlocProvider(
-      create: (context) => MeasurementBloc(di.sl())..add(const MeasurementEvent.getMeasurements()),
+      create: (context) => MeasurementBloc(commands: di.sl())..add(const MeasurementEvent.getMeasurements()),
       lazy: false,
       child: Scaffold(
         appBar: AppBar(title: Text(locale.measurements), centerTitle: true),

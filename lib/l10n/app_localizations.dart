@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signin;
 
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In With Google'**
+  String get signInWithGoogle;
+
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
@@ -143,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @email.
   ///
   /// In en, this message translates to:
-  /// **'Email'**
+  /// **'Email Address'**
   String get email;
 
   /// No description provided for @emailError.
@@ -179,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @code.
   ///
   /// In en, this message translates to:
-  /// **'Code'**
+  /// **'Verification Code'**
   String get code;
 
   /// No description provided for @codeError.
@@ -217,6 +223,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid number!'**
   String get setRepsError;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back'**
+  String get welcomeBack;
+
+  /// No description provided for @checkYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Your Email'**
+  String get checkYourEmail;
+
+  /// No description provided for @signinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to access your workout routines and progress'**
+  String get signinSubtitle;
+
+  /// No description provided for @codeSentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit verification code sent to your inbox'**
+  String get codeSentSubtitle;
+
+  /// No description provided for @codeSentNoticePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code sent to '**
+  String get codeSentNoticePrefix;
+
+  /// No description provided for @codeSentNoticeSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'. Please check your inbox or spam folder.'**
+  String get codeSentNoticeSuffix;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Code'**
+  String get sendCode;
 
   /// No description provided for @ok.
   ///
@@ -2635,6 +2689,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Metabolism'**
   String get metabolism;
+
+  /// No description provided for @workoutReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout starting soon'**
+  String get workoutReminderTitle;
+
+  /// No description provided for @workoutReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual workout starts in 60 minutes.'**
+  String get workoutReminderBody;
+
+  /// No description provided for @measurementReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly body measurements'**
+  String get measurementReminderTitle;
+
+  /// No description provided for @measurementReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Month-end is approaching—log your body measurements.'**
+  String get measurementReminderBody;
 }
 
 class _AppLocalizationsDelegate

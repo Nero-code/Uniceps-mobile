@@ -41,6 +41,8 @@ class GoogleAuthRepo implements IOAuthRepo {
         // return const Right(true);
       }
       return Right(account != null);
+    } on GoogleSignInException {
+      return const Right(false);
     } catch (e) {
       return const Left(AuthFailure.unauthorizedFailure());
     }

@@ -119,15 +119,11 @@ void main() async {
   final googleSignIn = GoogleSignIn.instance;
   await googleSignIn.initialize(serverClientId: const String.fromEnvironment('GOOGLE_WEB_CLIENT_ID'));
 
-  print('---------------------------------------------');
-  print(String.fromEnvironment('GOOGLE_WEB_CLIENT_ID'));
-  print('---------------------------------------------');
-
   await Scheduler.initialize(callbackDispatcher);
   await Scheduler.schedulePeriodicTask();
-  // await Scheduler.scheduleOneOffTask();
 
-  final notificationService = NotificationService(configsService: di.sl());
+  // final notificationService = NotificationService(configsService: di.sl());
+  final notificationService = NotificationService();
   await NotificationService.init();
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -155,7 +151,10 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => MembershipBloc(di.sl())..add(const .getCurrentPlan()), lazy: false),
 
         BlocProvider(create: (context) => CurrentRoutineCubit(commands: di.sl())..getCurrentRoutine(), lazy: false),
-        BlocProvider(create: (context) => SessionBloc(commands: di.sl())..add(const .getLastActiveSession())),
+        BlocProvider(
+          create: (context) =>
+              SessionBloc(commands: di.sl(), reminderService: di.sl())..add(const .getLastActiveSession()),
+        ),
 
         BlocProvider(create: (context) => AppConfigCubit(appConfigsService: di.sl())..loadConfigs(), lazy: false),
         BlocProvider(create: (context) => DailyQuoteCubit(di.sl())..getQuote()),

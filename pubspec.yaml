@@ -84,6 +84,8 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   workmanager: ^0.10.10
   google_sign_in: ^7.2.0
+  flutter_timezone: ^5.1.1
+  timezone: ^0.10.1
 
 dev_dependencies:
   flutter_test:

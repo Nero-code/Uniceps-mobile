@@ -79,6 +79,7 @@ import 'package:uniceps/app/services/captain_quotes_service.dart';
 import 'package:uniceps/app/services/device_info_sync_service.dart';
 import 'package:uniceps/app/services/exercise_lib_sync_service.dart';
 import 'package:uniceps/app/services/network_info.dart';
+import 'package:uniceps/app/services/reminders_service.dart';
 import 'package:uniceps/core/helpers/version_service.dart';
 
 final sl = di.GetIt.instance;
@@ -291,7 +292,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => VersionService(clientHelper: sl(), prefs: sl()));
 
   sl.registerLazySingleton(() => TSessionSyncService(database: sl(), client: sl(), preferences: sl()));
-  sl.registerLazySingleton(() => DeviceInfoSyncService(preferences: sl(), checker: sl(), client: sl(), logger: sl()));
+  sl.registerLazySingleton(() => DeviceInfoSyncService(preferences: sl(), checker: sl(), client: sl()));
   sl.registerLazySingleton(() => IngredientsLibrarySyncService(localSource: sl(), remoteSource: sl()));
   sl.registerLazySingleton(() => DietLogsSyncService(localSource: sl(), remoteSource: sl(), preferences: sl()));
   sl.registerLazySingleton(() => MeasurementsSyncService(localSource: sl(), remoteSource: sl(), preferences: sl()));
@@ -308,6 +309,10 @@ Future<void> init() async {
       deleteSync: sl(),
       appConfigsService: sl(),
     ),
+  );
+
+  sl.registerLazySingleton<LocalReminderService>(
+    () => FlutterLocalReminderService(sessionSource: sl(), measurementSource: sl(), configsService: sl(), prefs: sl()),
   );
 
   sl.registerLazySingleton(() => CaptainQuotesService(prefs: sl()));

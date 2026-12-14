@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   app_links_linux
   file_saver
   flutter_secure_storage_linux
+  flutter_timezone
   sqlite3_flutter_libs
   url_launcher_linux
 )
