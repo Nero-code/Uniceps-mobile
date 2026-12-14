@@ -24,6 +24,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signin => 'تسجيل الدخول';
 
   @override
+  String get signInWithGoogle => 'تسجيل الدخول باستخدام جوجل';
+
+  @override
   String get login => 'تسجيل الدخول';
 
   @override
@@ -48,7 +51,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verifyCode => 'تأكيد الكود';
 
   @override
-  String get code => 'الكود';
+  String get code => 'كود التفعيل';
 
   @override
   String get codeError => 'الكود خاطئ!';
@@ -67,6 +70,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setRepsError => 'الرجاء ادخال قيمة صحيحة!';
+
+  @override
+  String get welcomeBack => 'مرحباً بك مجدداً';
+
+  @override
+  String get checkYourEmail => 'تفقد بريدك الإلكتروني';
+
+  @override
+  String get signinSubtitle =>
+      'قم بتسجيل الدخول للوصول إلى تمارينك وتقدمك الرياضي';
+
+  @override
+  String get codeSentSubtitle =>
+      'أدخل كود التحقق المكون من 6 أرقام المرسل إلى بريدك الإلكتروني';
+
+  @override
+  String get codeSentNoticePrefix => 'تم إرسال كود التحقق إلى ';
+
+  @override
+  String get codeSentNoticeSuffix =>
+      '. يرجى التحقق من صندوق الوارد أو البريد العشوائي.';
+
+  @override
+  String get change => 'تغيير';
+
+  @override
+  String get sendCode => 'إرسال الكود';
 
   @override
   String get ok => 'موافق';
@@ -1322,4 +1352,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get metabolism => 'الأيض';
+
+  @override
+  String get workoutReminderTitle => 'التمرين على وشك البدء';
+
+  @override
+  String get workoutReminderBody => 'يبدأ تمرينك المعتاد خلال 60 دقيقة.';
+
+  @override
+  String get measurementReminderTitle => 'القياسات الجسدية الشهرية';
+
+  @override
+  String get measurementReminderBody =>
+      'نهاية الشهر تقترب — قم بتسجيل قياسات جسمك.';
 }

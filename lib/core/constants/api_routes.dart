@@ -14,10 +14,13 @@ abstract class ApiRoutes {
   static const refreshToken = '/api/Authentication/RefreshToken';
   static const validateToken = '/api/Authentication/VerifyConnection';
   static const googleSignIn = '/api/Authentication/google';
+  static const logout = '/api/Authentication/logout';
+
   static const profile = '/api/Profile';
   static const profilePicture = '/api/ProfilePicture';
 
   static const deviceInfo = "/api/UserDevice";
+  static const deviceInfoAnonymouse = "/api/UserDevice";
   static const sessionSync = '/api/Workout';
 
   static const plan = "/api/Plan/0";
@@ -38,5 +41,6 @@ abstract class ApiRoutes {
   static const measurements = '/api/bodyMeasurement';
 
   static const premadeRoutines = '/api/RoutineTemplates';
+
   static String getPremadeRoutine(String id) => '/api/RoutineTemplates/$id';
 }

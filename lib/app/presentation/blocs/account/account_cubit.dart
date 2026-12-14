@@ -26,10 +26,16 @@ class AccountCubit extends Cubit<AccountState> {
 
   Future<void> getUserAccount() async {
     final res = await _accountUsecases.getUserAccount();
-    res.fold((l) => emit(const AccountState.unauthenticated()), (r) {
-      unawaited(_syncOrchestrator.syncAll());
-      emit(AccountState.hasAccount(r));
-    });
+    res.fold(
+      (l) {
+        unawaited(_syncOrchestrator.deviceInfoSync.tryAnonymouseDeviceSync());
+        emit(const AccountState.unauthenticated());
+      },
+      (r) {
+        unawaited(_syncOrchestrator.syncAll());
+        emit(AccountState.hasAccount(r));
+      },
+    );
   }
 
   Future<void> attemptLightweightGoogleAuth() async {
@@ -37,10 +43,18 @@ class AccountCubit extends Cubit<AccountState> {
     res.fold((l) {}, (r) => getUserAccount());
   }
 
-  Future<void> logout() async {
-    final res = await _accountUsecases.logout();
-    res.fold((l) => emit(state), (r) {
-      emit(const AccountState.unauthenticated());
-    });
+  Future<bool> logout() async {
+    final either = await _accountUsecases.logout();
+    final res = either.fold(
+      (l) {
+        emit(state);
+        return false;
+      },
+      (r) {
+        emit(const AccountState.unauthenticated());
+        return true;
+      },
+    );
+    return res;
   }
 }

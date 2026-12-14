@@ -77,6 +77,7 @@ class AccountRepo implements IAccountService {
   @override
   Future<Either<Failure, Unit>> logout() async {
     try {
+      await _remoteSource.logout();
       await Future.wait([_localSource.logout(), GoogleSignIn.instance.signOut(), _tokenService.deleteAccessToken()]);
       return const Right(unit);
     } catch (e) {
