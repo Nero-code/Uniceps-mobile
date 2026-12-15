@@ -49,6 +49,16 @@ class AppConfigCubit extends Cubit<AppConfigState> {
     emit(.appConfig(config: config));
   }
 
+  Future<void> changeWorkoutNotificationState(bool enabled) async {
+    final config = await _appConfigsService.changeAppConfigs(workoutReminderEnabled: enabled);
+    emit(.appConfig(config: config));
+  }
+
+  Future<void> changeMeasurementNotificationState(bool enabled) async {
+    final config = await _appConfigsService.changeAppConfigs(measurementReminderEnabled: enabled);
+    emit(.appConfig(config: config));
+  }
+
   Future<void> copyWith({
     String? appLanguage,
     String? exerciseLibLanguage,

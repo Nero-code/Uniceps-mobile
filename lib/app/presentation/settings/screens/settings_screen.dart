@@ -225,12 +225,47 @@ class SettingsScreen extends StatelessWidget {
               },
             ),
 
-            // SettingsTile(
-            //   icon: Icons.info,
-            //   iconsColor: Colors.amber,
-            //   title: locale.about,
-            //   onPressed: () => Navigator.pushNamed(context, AppRoutes.about),
-            // ),
+            SettingsTile(
+              icon: Icons.notifications,
+              iconsColor: Colors.amber,
+              title: locale.notificationSettings,
+              onPressed: () => showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  icon: const Icon(Icons.notifications, size: 50),
+                  title: Text(locale.notifications),
+                  content: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      Row(
+                        spacing: 5,
+                        children: [
+                          Switch(
+                            value: context.read<AppConfigCubit>().state.config.workoutReminderEnabled,
+                            onChanged: (value) {
+                              context.read<AppConfigCubit>().changeWorkoutNotificationState(value);
+                            },
+                          ),
+                          Text(locale.workoutNotifications),
+                        ],
+                      ),
+                      Row(
+                        spacing: 5,
+                        children: [
+                          Switch(
+                            value: context.read<AppConfigCubit>().state.config.measurementReminderEnabled,
+                            onChanged: (value) {
+                              context.read<AppConfigCubit>().changeMeasurementNotificationState(value);
+                            },
+                          ),
+                          Text(locale.measurementNotifications),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 32),
 
             Padding(

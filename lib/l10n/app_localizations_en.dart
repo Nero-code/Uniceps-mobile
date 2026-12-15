@@ -99,6 +99,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendCode => 'Send Code';
 
   @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationSettings => 'Notification Settings';
+
+  @override
+  String get workoutNotifications => 'Workout Notifications';
+
+  @override
+  String get measurementNotifications => 'Measurement Notifications';
+
+  @override
   String get ok => 'OK';
 
   @override
@@ -106,6 +118,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get or => 'OR';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get ready => 'Ready';
 
   @override
   String get cancel => 'Cancel';

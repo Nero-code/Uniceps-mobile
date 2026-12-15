@@ -272,6 +272,30 @@ abstract class AppLocalizations {
   /// **'Send Code'**
   String get sendCode;
 
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Settings'**
+  String get notificationSettings;
+
+  /// No description provided for @workoutNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout Notifications'**
+  String get workoutNotifications;
+
+  /// No description provided for @measurementNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement Notifications'**
+  String get measurementNotifications;
+
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:
@@ -289,6 +313,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OR'**
   String get or;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get ready;
 
   /// No description provided for @cancel.
   ///

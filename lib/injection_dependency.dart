@@ -312,7 +312,9 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<LocalReminderService>(
-    () => FlutterLocalReminderService(sessionSource: sl(), measurementSource: sl(), configsService: sl(), prefs: sl()),
+    () =>
+        FlutterLocalReminderService(sessionSource: sl(), measurementSource: sl(), configsService: sl(), prefs: sl())
+          ..initialize(),
   );
 
   sl.registerLazySingleton(() => CaptainQuotesService(prefs: sl()));

@@ -6,9 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uniceps/app/domain/contracts/profile/i_measurement_service.dart';
 import 'package:uniceps/core/constants/constants.dart';
 import 'package:uniceps/core/helpers/configs.dart';
+import 'package:uniceps/core/logging/app_logger.dart';
 
 class AppConfigsService {
   static const _configsKeyInPrefs = 'AppConfigs';
+  // static const String _keyWorkoutEnabled = 'uniceps_workout_reminder_enabled';
+  // static const String _keyMeasurementEnabled = 'uniceps_measurement_reminder_enabled';
   AppConfigsService({required SharedPreferences prefs, required IMeasurementContract measurementContract})
     : _measurementContract = measurementContract,
       _prefs = prefs;
@@ -46,6 +49,8 @@ class AppConfigsService {
     ThemeMode? mode,
     Goal? goal,
     ActivityLevel? activityLevel,
+    bool? workoutReminderEnabled,
+    bool? measurementReminderEnabled,
   }) async {
     _configs = _configs.copyWith(
       appLanguage: appLanguage,
@@ -54,8 +59,11 @@ class AppConfigsService {
       mode: mode,
       goal: goal,
       activityLevel: activityLevel,
+      workoutReminderEnabled: workoutReminderEnabled,
+      measurementReminderEnabled: measurementReminderEnabled,
     );
     await _prefs.setString(_configsKeyInPrefs, jsonEncode(_configs.toJson()));
+    logger.d(_configs.toJson());
     return _configs;
   }
 

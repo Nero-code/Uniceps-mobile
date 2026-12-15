@@ -118,7 +118,7 @@ class PracticeRepo implements IPracticeContract {
   Future<Either<Failure, Unit>> cancelSession(TSession session) async {
     try {
       await _localSource.deleteSession(session.id!);
-      return Right(unit);
+      return const Right(unit);
     } catch (e) {
       return Left(DatabaseFailure(errorMsg: ''));
     }

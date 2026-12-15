@@ -10,6 +10,9 @@ class Configs extends Equatable {
   final Goal? goal;
   final ActivityLevel? activityLevel;
 
+  final bool workoutReminderEnabled;
+  final bool measurementReminderEnabled;
+
   const Configs({
     required this.appLanguage,
     required this.exerciseLibLanguage,
@@ -17,6 +20,8 @@ class Configs extends Equatable {
     required this.mode,
     required this.goal,
     required this.activityLevel,
+    required this.workoutReminderEnabled,
+    required this.measurementReminderEnabled,
   });
 
   factory Configs.initial({required String appLanguage}) => Configs(
@@ -26,6 +31,8 @@ class Configs extends Equatable {
     mode: .light,
     goal: null,
     activityLevel: null,
+    workoutReminderEnabled: true,
+    measurementReminderEnabled: true,
   );
 
   factory Configs.fromJson(Map<String, dynamic> json) => Configs(
@@ -35,6 +42,8 @@ class Configs extends Equatable {
     mode: ThemeMode.values.firstWhere((mode) => mode.name == json['themeMode'], orElse: () => .light),
     goal: Goal.values.where((goal) => goal.name == json['goal']).firstOrNull,
     activityLevel: ActivityLevel.values.where((al) => al.name == json['activityLevel']).firstOrNull,
+    workoutReminderEnabled: json['workoutReminderEnabled'] ?? true,
+    measurementReminderEnabled: json['measurementReminderEnabled'] ?? true,
   );
 
   Map<String, dynamic> toJson() => {
@@ -44,6 +53,8 @@ class Configs extends Equatable {
     'themeMode': mode.name,
     'goal': goal?.name,
     'activityLevel': activityLevel?.name,
+    'workoutReminderEnabled': workoutReminderEnabled,
+    'measurementReminderEnabled': measurementReminderEnabled,
   };
 
   Configs copyWith({
@@ -53,6 +64,8 @@ class Configs extends Equatable {
     ThemeMode? mode,
     Goal? goal,
     ActivityLevel? activityLevel,
+    bool? workoutReminderEnabled,
+    bool? measurementReminderEnabled,
   }) => Configs(
     appLanguage: appLanguage ?? this.appLanguage,
     exerciseLibLanguage: exerciseLibLanguage ?? this.exerciseLibLanguage,
@@ -60,6 +73,8 @@ class Configs extends Equatable {
     mode: mode ?? this.mode,
     goal: goal ?? this.goal,
     activityLevel: activityLevel ?? this.activityLevel,
+    workoutReminderEnabled: workoutReminderEnabled ?? this.workoutReminderEnabled,
+    measurementReminderEnabled: measurementReminderEnabled ?? this.measurementReminderEnabled,
   );
 
   @override
@@ -70,5 +85,7 @@ class Configs extends Equatable {
     mode.name,
     goal?.name,
     activityLevel?.name,
+    workoutReminderEnabled,
+    measurementReminderEnabled,
   ];
 }
