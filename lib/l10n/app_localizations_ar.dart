@@ -120,6 +120,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get or => 'أو';
 
   @override
+  String get retry => 'اعادة المحاولة';
+
+  @override
+  String get ready => 'جاهز';
+
+  @override
   String get cancel => 'الغاء';
 
   @override

@@ -120,6 +120,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get or => 'OR';
 
   @override
+  String get retry => 'Retry';
+
+  @override
+  String get ready => 'Ready';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

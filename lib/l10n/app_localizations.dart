@@ -314,6 +314,18 @@ abstract class AppLocalizations {
   /// **'OR'**
   String get or;
 
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get ready;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

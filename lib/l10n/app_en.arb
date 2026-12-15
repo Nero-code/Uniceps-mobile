@@ -35,6 +35,8 @@
   "ok": "OK",
   "no": "No",
   "or": "OR",
+  "retry": "Retry",
+  "ready": "Ready",
   "cancel": "Cancel",
   "skip": "SKIP >",
   "confirm": "Confirm",
