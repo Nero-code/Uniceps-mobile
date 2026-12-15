@@ -85,11 +85,11 @@ class _DebugScreenState extends State<DebugScreen> {
                       builder: (context, snapshot) {
                         if (snapshot.hasData) {
                           return snapshot.data!.fold(
-                            (l) => ProgressWidget(percent: 0, title: Text("${l}")),
+                            (l) => ProgressWidget(percent: 0, title: Text("$l")),
                             (r) => ProgressWidget(percent: r, title: const Text('')),
                           );
                         }
-                        return Container(width: 50, height: 50, child: const CircularProgressIndicator());
+                        return const SizedBox(width: 50, height: 50, child: CircularProgressIndicator());
                       },
                     ),
                   ),
@@ -120,7 +120,9 @@ class _DebugScreenState extends State<DebugScreen> {
 
                 try {
                   await googleSignIn.authenticate();
-                } catch (e) {}
+                } catch (e) {
+                  return;
+                }
               },
               child: const Text('signin with google'),
             ),
@@ -261,7 +263,7 @@ class _DebugScreenState extends State<DebugScreen> {
             ),
             ElevatedButton(
               onPressed: () async {
-                final deviceSync = sl<DeviceInfoSyncService>().tryAnonymouseDeviceSync();
+                sl<DeviceInfoSyncService>().tryAnonymouseDeviceSync();
               },
               child: const Text('test anonymouse device sync'),
             ),

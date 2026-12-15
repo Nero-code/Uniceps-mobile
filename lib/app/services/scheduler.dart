@@ -9,10 +9,7 @@ class Scheduler {
   /// Initialize WorkManager (Call this in `main()` after `WidgetsFlutterBinding.ensureInitialized()`)
   static Future<void> initialize(Function callbackDispatcher) async {
     debugPrint('initializing Scheduler!');
-    await Workmanager().initialize(
-      callbackDispatcher,
-      isInDebugMode: kDebugMode, // Set to true to see local notifications when task runs
-    );
+    await Workmanager().initialize(callbackDispatcher);
   }
 
   /// Register a periodic background task (Minimum frequency is 15 minutes)

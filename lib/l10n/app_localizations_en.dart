@@ -99,6 +99,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendCode => 'Send Code';
 
   @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationSettings => 'Notification Settings';
+
+  @override
+  String get workoutNotifications => 'Workout Notifications';
+
+  @override
+  String get measurementNotifications => 'Measurement Notifications';
+
+  @override
   String get ok => 'OK';
 
   @override

@@ -86,7 +86,10 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                         child: Container(
                           width: 80,
                           height: 80,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: theme.primaryColor.withOpacity(0.1)),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: theme.primaryColor.withValues(alpha: 0.1),
+                          ),
                           child: Icon(
                             isCodeSent ? Icons.mark_email_read_rounded : Icons.lock_person_rounded,
                             size: 40,
@@ -105,7 +108,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                       Text(
                         isCodeSent ? locale.codeSentSubtitle : locale.signinSubtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+                          color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -240,7 +243,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                             child: Text(
                               locale.or,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+                                color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
                               ),
                             ),
                           ),
@@ -267,7 +270,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                           icon: const FaIcon(FontAwesomeIcons.google, size: 18),
                           label: Text(
                             locale.signInWithGoogle,
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),

@@ -34,7 +34,7 @@ class FlutterLocalReminderService implements LocalReminderService {
   final ITSessionLocalSourceContract _sessionSource;
   final IMeasurementsLocalSource _measurementSource;
   final AppConfigsService _configsService;
-  final SharedPreferences _prefs;
+  // final SharedPreferences _prefs;
 
   // Isolated notification IDs: avoids collisions with active workout (ongoing) or FCM alerts.
   static const int _workoutBaseId = 1000; // 2001 (Mon) .. 2007 (Sun)
@@ -46,9 +46,9 @@ class FlutterLocalReminderService implements LocalReminderService {
   static const String _measurementChannelId = 'uniceps_measurement_reminders';
   static const String _measurementChannelName = 'Monthly Measurement Reminder';
 
-  static const String _keyWorkoutEnabled = 'uniceps_workout_reminder_enabled';
-  static const String _keyMeasurementEnabled = 'uniceps_measurement_reminder_enabled';
-  static const String _keyLastMeasurementIso = 'uniceps_last_measurement_iso';
+  // static const String _keyWorkoutEnabled = 'uniceps_workout_reminder_enabled';
+  // static const String _keyMeasurementEnabled = 'uniceps_measurement_reminder_enabled';
+  // static const String _keyLastMeasurementIso = 'uniceps_last_measurement_iso';
 
   const FlutterLocalReminderService({
     required ITSessionLocalSourceContract sessionSource,
@@ -58,8 +58,9 @@ class FlutterLocalReminderService implements LocalReminderService {
     required IMeasurementsLocalSource measurementSource,
   }) : _measurementSource = measurementSource,
        _sessionSource = sessionSource,
-       _configsService = configsService,
-       _prefs = prefs;
+       _configsService = configsService
+  // _prefs = prefs
+  ;
 
   int _workoutId(int weekday) => _workoutBaseId + weekday;
 
@@ -168,7 +169,8 @@ class FlutterLocalReminderService implements LocalReminderService {
 
   @override
   Future<void> onMeasurementsLogged(DateTime loggedAt) async {
-    await _prefs.setString(_keyLastMeasurementIso, loggedAt.toIso8601String());
+    // await _prefs.setString(_keyLastMeasurementIso, loggedAt.toIso8601String());
+
     await NotificationService.close(_measurementId);
 
     if (!_isMeasurementEnabled()) return;
@@ -229,12 +231,14 @@ class FlutterLocalReminderService implements LocalReminderService {
   // Toggles, Deduplication & Reconciliation
   // ===========================================================================
 
-  bool _isWorkoutEnabled() => _prefs.getBool(_keyWorkoutEnabled) ?? true;
-  bool _isMeasurementEnabled() => _prefs.getBool(_keyMeasurementEnabled) ?? true;
+  // bool _isWorkoutEnabled() => _prefs.getBool(_keyWorkoutEnabled) ?? true;
+  // bool _isMeasurementEnabled() => _prefs.getBool(_keyMeasurementEnabled) ?? true;
+  bool _isWorkoutEnabled() => _configsService.configs.workoutReminderEnabled;
+  bool _isMeasurementEnabled() => _configsService.configs.measurementReminderEnabled;
 
   @override
   Future<void> setWorkoutRemindersEnabled(bool enabled) async {
-    await _prefs.setBool(_keyWorkoutEnabled, enabled);
+    // await _prefs.setBool(_keyWorkoutEnabled, enabled);
 
     if (!enabled) {
       // Cancel only workout reminder IDs (2001..2007); never call cancelAll().
@@ -249,7 +253,7 @@ class FlutterLocalReminderService implements LocalReminderService {
 
   @override
   Future<void> setMeasurementRemindersEnabled(bool enabled) async {
-    await _prefs.setBool(_keyMeasurementEnabled, enabled);
+    // await _prefs.setBool(_keyMeasurementEnabled, enabled);
 
     if (!enabled) {
       await NotificationService.close(_measurementId);
@@ -301,8 +305,12 @@ class FlutterLocalReminderService implements LocalReminderService {
   Future<void> _syncMeasurementReminder() async {
     if (!_isMeasurementEnabled()) return;
 
-    final rawIso = _prefs.getString(_keyLastMeasurementIso);
-    final lastLogged = rawIso != null ? DateTime.tryParse(rawIso) : null;
+    // final rawIso = _prefs.getString(_keyLastMeasurementIso);
+
+    final lastLogged = await _measurementSource
+        .getMeasurements()
+        .then((list) => list.map((e) => e.checkDate).toList())
+        .then((dates) => (dates..sort()).lastOrNull);
     final nextDate = _nextMeasurementReminderDate(lastLogged);
     logger.d('_syncMeasurementReminder: $nextDate');
     await _upsertReminder(

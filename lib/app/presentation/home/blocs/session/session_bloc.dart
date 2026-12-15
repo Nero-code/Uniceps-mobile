@@ -69,7 +69,7 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
       emit(const SessionState.loading());
 
       final either = await _commands.cancelSession(event.session);
-      either.fold((l) => emit(SessionState.error(l)), (r) => emit(SessionState.noActiveSession()));
+      either.fold((l) => emit(SessionState.error(l)), (r) => emit(const SessionState.noActiveSession()));
     });
   }
 }

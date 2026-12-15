@@ -99,6 +99,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendCode => 'إرسال الكود';
 
   @override
+  String get notifications => 'الاشعارات';
+
+  @override
+  String get notificationSettings => 'اعدادات الاشعارات';
+
+  @override
+  String get workoutNotifications => 'اشعارات التمرين';
+
+  @override
+  String get measurementNotifications => 'اشعارات القياسات';
+
+  @override
   String get ok => 'موافق';
 
   @override
@@ -1164,7 +1176,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routineDownloadFailed => 'فشل تحميل البرنامج';
 
   @override
-  String get changeIngredientsLanguage => 'تغيير لغة المكتبة';
+  String get changeIngredientsLanguage => 'تغيير لغة المأكولات';
 
   @override
   String get changingIngredientsLanguage => 'جاري تغيير لغة المكتبة...';

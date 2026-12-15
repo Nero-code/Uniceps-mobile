@@ -172,6 +172,7 @@ extension Migrations on GeneratedDatabase {
       }
 
       // 2. Migrate the tables to apply unique constraint on measurements and add 'deleted' columns to all three
+      // ignore: experimental_member_use
       await m.alterTable(TableMigration(schema.measurements, newColumns: [schema.measurements.deleted]));
       await m.addColumn(schema.dietLogs, schema.dietLogs.deleted);
       await m.addColumn(schema.ingredients, schema.ingredients.deleted);

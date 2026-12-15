@@ -272,6 +272,30 @@ abstract class AppLocalizations {
   /// **'Send Code'**
   String get sendCode;
 
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Settings'**
+  String get notificationSettings;
+
+  /// No description provided for @workoutNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout Notifications'**
+  String get workoutNotifications;
+
+  /// No description provided for @measurementNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement Notifications'**
+  String get measurementNotifications;
+
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:
