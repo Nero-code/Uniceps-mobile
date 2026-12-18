@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:uniceps/core/logging/app_logger.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -8,32 +7,28 @@ class Scheduler {
 
   /// Initialize WorkManager (Call this in `main()` after `WidgetsFlutterBinding.ensureInitialized()`)
   static Future<void> initialize(Function callbackDispatcher) async {
-    debugPrint('initializing Scheduler!');
+    logger.i('initializing Scheduler!');
     await Workmanager().initialize(callbackDispatcher);
   }
 
   /// Register a periodic background task (Minimum frequency is 15 minutes)
   static Future<void> schedulePeriodicTask() async {
-    debugPrint('Scheduler schedulePeriodicTask()');
+    logger.i('Scheduler schedulePeriodicTask()');
     await Workmanager().registerPeriodicTask(
-      'unique_$syncTaskKey',
       syncTaskKey,
-      frequency: const Duration(hours: 8),
+      syncTaskKey,
+      frequency: const Duration(minutes: String.fromEnvironment('VERSION_SUFFIX') == '' ? 60 : 15),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
       // existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
-      constraints: Constraints(
-        networkType: NetworkType.connected, // Runs only when connected to internet
-      ),
+      constraints: Constraints(networkType: NetworkType.connected),
     );
     await Workmanager().registerPeriodicTask(
-      'unique_$lastSeenTaskKey',
       lastSeenTaskKey,
-      frequency: const Duration(hours: 8),
+      lastSeenTaskKey,
+      frequency: const Duration(minutes: String.fromEnvironment('VERSION_SUFFIX') == '' ? 60 : 15),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
       // existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
-      constraints: Constraints(
-        networkType: NetworkType.connected, // Runs only when connected to internet
-      ),
+      constraints: Constraints(networkType: NetworkType.connected),
     );
   }
 
@@ -41,23 +36,23 @@ class Scheduler {
   static Future<void> scheduleOneOffTask() async {
     logger.i('Scheduler syncTaskKey()!');
     await Workmanager().registerOneOffTask(
-      'unique_oneoff_$syncTaskKey',
       syncTaskKey,
-      initialDelay: const Duration(seconds: 10),
+      syncTaskKey,
+      initialDelay: const Duration(seconds: 1),
       constraints: Constraints(networkType: NetworkType.connected),
     );
     logger.i('Scheduler lastSeenTaskKey()!');
     await Workmanager().registerOneOffTask(
-      'unique_oneoff_$lastSeenTaskKey',
       lastSeenTaskKey,
-      initialDelay: const Duration(seconds: 10),
+      lastSeenTaskKey,
+      initialDelay: const Duration(seconds: 1),
       constraints: Constraints(networkType: NetworkType.connected),
     );
   }
 
   /// Cancel all background tasks
   static Future<void> cancelAll() async {
-    debugPrint('Scheduler cancelAll()!');
+    logger.i('Scheduler cancelAll()!');
     await Workmanager().cancelAll();
   }
 }
