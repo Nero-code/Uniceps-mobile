@@ -47,7 +47,7 @@ import 'core/constants/app_routes.dart';
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
-      debugPrint('Scheduler: Started background task: $task');
+      logger.i('Scheduler: Started background task: $task');
       // 1. Initialize Flutter bindings & Hive in this background isolate
       WidgetsFlutterBinding.ensureInitialized();
       await Hive.initFlutter();
@@ -55,7 +55,7 @@ void callbackDispatcher() {
       // 2. Initialize Dependency Injection (GetIt) if not already initialized
       await di.init();
 
-      debugPrint('Scheduler: Before SyncAll()');
+      logger.i('Scheduler: Before SyncAll()');
 
       switch (task) {
         // Perform your background task here
@@ -64,7 +64,7 @@ void callbackDispatcher() {
           logger.i('Scheduler: Executing background sync task...');
           final syncOrchestrator = di.sl<SyncOrchestrator>();
           await syncOrchestrator.syncAll();
-          debugPrint('Executing background sync task...');
+          logger.i('Executing background sync task...');
 
           break;
         case Scheduler.lastSeenTaskKey:
@@ -72,15 +72,15 @@ void callbackDispatcher() {
 
           final tokenService = di.sl<SimpleTokenService>();
           await tokenService.validateToken();
-          debugPrint('lastSeenTaskKey DONE!');
+          logger.i('lastSeenTaskKey DONE!');
           break;
         default:
-          debugPrint('Scheduler: Unknown background task: $task');
+          logger.w('Scheduler: Unknown background task: $task');
           break;
       }
       return Future.value(true);
     } catch (e) {
-      debugPrint('Scheduler: Error executing background task: $e');
+      logger.e('Scheduler: Error executing background task: $e');
       return Future.value(false);
     }
   });

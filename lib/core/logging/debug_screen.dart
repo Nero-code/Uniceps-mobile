@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart';
 import 'package:uniceps/app/data/services/media_helper.dart';
+import 'package:uniceps/app/data/services/token/token_service_simple.dart';
 import 'package:uniceps/app/data/sources/remote/dal_routine/exercises_remote_source.dart';
 import 'package:uniceps/app/domain/classes/account_entities/membership.dart';
 import 'package:uniceps/app/presentation/home/dialogs/membership_congrats_dialog.dart';
@@ -101,10 +102,14 @@ class _DebugScreenState extends State<DebugScreen> {
               child: const Text('reSync Exercises'),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
+                // Scheduler.schedulePeriodicTask();
                 Scheduler.scheduleOneOffTask();
+                final tokenService = sl<SimpleTokenService>();
+                await tokenService.validateToken();
+                logger.t("token validated!!!");
               },
-              child: const Text('Schedule'),
+              child: const Text('schedulePeriodicTask'),
             ),
             ElevatedButton(
               onPressed: () async {
