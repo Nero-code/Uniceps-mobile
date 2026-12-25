@@ -40,7 +40,7 @@ class ExercisesRemoteSourceImpl implements IExercisesRemoteSourceContract {
       ExerciseDto.fromJson,
       needsHeader: false,
       queryParams: {if (timestamp != null) 'lastSync': timestamp.toIso8601String()},
-      headers: {if (language != null) 'Accept-Language': language},
+      headers: {'Accept-Language': ?language},
     );
   }
 

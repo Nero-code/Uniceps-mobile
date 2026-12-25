@@ -3,8 +3,10 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:async' as _i4;
 
+import 'package:logger/src/log_event.dart' as _i7;
 import 'package:logger/src/log_level.dart' as _i6;
 import 'package:logger/src/logger.dart' as _i5;
 import 'package:mockito/mockito.dart' as _i1;
@@ -242,6 +244,12 @@ class MockLogger extends _i1.Mock implements _i5.Logger {
       [level, message],
       {#time: time, #error: error, #stackTrace: stackTrace},
     ),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void logEvent(_i7.LogEvent? logEvent) => super.noSuchMethod(
+    Invocation.method(#logEvent, [logEvent]),
     returnValueForMissingStub: null,
   );
 

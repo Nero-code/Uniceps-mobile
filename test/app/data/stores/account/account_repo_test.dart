@@ -43,6 +43,7 @@ void main() {
     email: 'test@example.com',
     createdAt: DateTime(2023, 1, 1),
     type: AccountType.normal,
+    provider: .email,
   );
   final tAccount = tAccountModel.toEntity();
 

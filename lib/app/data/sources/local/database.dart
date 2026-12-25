@@ -12,6 +12,7 @@ import 'package:uniceps/app/data/sources/local/tables/routine/exercises_table.da
 import 'package:uniceps/app/data/sources/local/tables/routine/routine_items_table.dart';
 import 'package:uniceps/app/data/sources/local/tables/routine/routines_table.dart';
 import 'package:uniceps/app/data/sources/local/tables/routine/sets_table.dart';
+import 'package:uniceps/core/constants/constants.dart';
 
 import '../../../domain/classes/account_entities/account.dart';
 
@@ -64,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 }
 
 extension Migrations on GeneratedDatabase {
@@ -171,12 +172,16 @@ extension Migrations on GeneratedDatabase {
       }
 
       // 2. Migrate the tables to apply unique constraint on measurements and add 'deleted' columns to all three
+      // ignore: experimental_member_use
       await m.alterTable(TableMigration(schema.measurements, newColumns: [schema.measurements.deleted]));
       await m.addColumn(schema.dietLogs, schema.dietLogs.deleted);
       await m.addColumn(schema.ingredients, schema.ingredients.deleted);
     },
     from6To7: (m, schema) async {
       await m.addColumn(schema.exercises, schema.exercises.mediaVersion);
+    },
+    from7To8: (m, schema) async {
+      await m.addColumn(schema.accounts, schema.accounts.provider);
     },
   );
 }

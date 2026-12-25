@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniceps/app/presentation/blocs/account/account_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/app_config/app_config_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/exercise_lib/lib_sync_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/membership/membership_bloc.dart';
@@ -13,6 +14,7 @@ import 'package:uniceps/app/presentation/home/blocs/session/session_bloc.dart';
 import 'package:uniceps/app/presentation/home/blocs/stopwatch/stopwatch_cubit.dart';
 import 'package:uniceps/app/presentation/home/dialogs/membership_congrats_dialog.dart';
 import 'package:uniceps/app/presentation/home/dialogs/premade_routine_details_dialog.dart';
+import 'package:uniceps/app/presentation/home/dialogs/update_app_dialog.dart';
 import 'package:uniceps/app/presentation/home/widgets/alert_banner_section.dart';
 import 'package:uniceps/app/presentation/home/widgets/captain_uni_card.dart';
 import 'package:uniceps/app/presentation/home/widgets/premade_routines_section.dart';
@@ -22,6 +24,8 @@ import 'package:uniceps/app/presentation/practice/screens/practice_screen.dart';
 import 'package:uniceps/app/presentation/routine/widgets/progress_widget.dart';
 import 'package:uniceps/app/presentation/settings/dialogs/qr_alert_dialog.dart';
 import 'package:uniceps/app/services/file_handler_service.dart';
+import 'package:uniceps/app/services/notification_service.dart';
+import 'package:uniceps/app/services/reminders_service.dart';
 import 'package:uniceps/core/constants/app_routes.dart';
 import 'package:uniceps/core/constants/cap_images.dart';
 import 'package:uniceps/core/constants/constants.dart';
@@ -32,7 +36,6 @@ import 'package:uniceps/core/logging/debug_screen.dart';
 import 'package:uniceps/core/widgets/loading_page.dart';
 import 'package:uniceps/injection_dependency.dart' as di;
 import 'package:uniceps/l10n/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 // Light Theme Palette Constants
 const lightBg = Color(0xFFF6F8FA);
@@ -52,6 +55,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool notifyUpgrade = true;
+  bool oneTimeNotify = true;
 
   @override
   void initState() {
@@ -65,6 +69,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final lang = context.read<AppConfigCubit>().state.config.appLanguage.languageCode;
     final membership = context.watch<MembershipBloc>().state.maybeWhen(orElse: () => false, loaded: (m) => true);
     final gender = context.read<ProfileCubit>().state.maybeWhen(loaded: (p) => p.gender, orElse: () => Gender.both);
+
+    if (oneTimeNotify) {
+      NotificationService.isPermissionGranted().then((granted) {
+        if (!granted) {
+          NotificationService.requestPermission();
+        }
+      });
+      di.sl<LocalReminderService>().syncAllReminders();
+      oneTimeNotify = false;
+    }
 
     return MultiBlocProvider(
       providers: [
@@ -82,9 +96,24 @@ class _HomeScreenState extends State<HomeScreen> {
             listener: (context, state) => state.whenOrNull(
               loaded: (m) {
                 if (!m.isNotified) {
-                  showDialog(context: context, builder: (_) => const MembershipCongratsDialog());
+                  showDialog(
+                    context: context,
+                    builder: (_) => MembershipCongratsDialog(membership: m),
+                  );
                   context.read<MembershipBloc>().add(const MembershipEvent.notifyNewMembership());
                 }
+                return;
+              },
+            ),
+          ),
+          BlocListener<AccountCubit, AccountState>(
+            child: const SizedBox(),
+            listenWhen: (p, c) => p.maybeWhen(orElse: () => true, hasAccount: (account) => false),
+            listener: (context, state) => state.whenOrNull(
+              unauthenticated: () => context.read<AccountCubit>().attemptLightweightGoogleAuth(),
+              hasAccount: (account) {
+                context.read<MembershipBloc>().add(const MembershipEvent.getCurrentPlan());
+                context.read<ProfileCubit>().syncProfile();
                 return;
               },
             ),
@@ -178,41 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         barrierDismissible: !version.isUpdateUrgent,
                         builder: (context) => PopScope(
                           canPop: !version.isUpdateUrgent,
-                          child: AlertDialog(
-                            scrollable: true,
-                            icon: Icon(
-                              version.isUpdateUrgent ? Icons.nearby_error : Icons.verified,
-                              color: version.isUpdateUrgent ? Colors.red : primaryTeal,
-                              size: 50,
-                            ),
-                            title: Text('${locale.newVersion}\n${version.toString()}'),
-                            content: Text(lang == 'ar' ? version.changeLogAr : version.changeLogEn),
-                            actions: [
-                              if (!version.isUpdateUrgent)
-                                TextButton(onPressed: () => Navigator.pop(context), child: Text(locale.cancel)),
-                              ElevatedButton(
-                                style: version.isUpdateUrgent
-                                    ? ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red,
-                                        foregroundColor: Colors.white,
-                                      )
-                                    : ElevatedButton.styleFrom(
-                                        backgroundColor: primaryTeal,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                onPressed: () {
-                                  launchUrl(
-                                    Uri.parse("https://play.google.com/store/apps/details?id=com.trioverse.uniceps"),
-                                    mode: LaunchMode.externalApplication,
-                                  );
-                                  if (!version.isUpdateUrgent) {
-                                    Navigator.pop(context);
-                                  }
-                                },
-                                child: Text(locale.update),
-                              ),
-                            ],
-                          ),
+                          child: UpdateAppDialog(version: version),
                         ),
                       );
                     },

@@ -39,6 +39,16 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<AccountType>($AccountsTable.$convertertype);
+  @override
+  late final GeneratedColumnWithTypeConverter<AuthProvider, String> provider =
+      GeneratedColumn<String>(
+        'provider',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AuthProvider.email.name),
+      ).withConverter<AuthProvider>($AccountsTable.$converterprovider);
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -51,7 +61,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [uid, email, type, createdAt];
+  List<GeneratedColumn> get $columns => [uid, email, type, provider, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -111,6 +121,12 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
           data['${effectivePrefix}type'],
         )!,
       ),
+      provider: $AccountsTable.$converterprovider.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}provider'],
+        )!,
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -125,17 +141,21 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
 
   static JsonTypeConverter2<AccountType, String, String> $convertertype =
       const EnumNameConverter<AccountType>(AccountType.values);
+  static JsonTypeConverter2<AuthProvider, String, String> $converterprovider =
+      const EnumNameConverter<AuthProvider>(AuthProvider.values);
 }
 
 class Account extends DataClass implements Insertable<Account> {
   final String uid;
   final String email;
   final AccountType type;
+  final AuthProvider provider;
   final DateTime createdAt;
   const Account({
     required this.uid,
     required this.email,
     required this.type,
+    required this.provider,
     required this.createdAt,
   });
   @override
@@ -146,6 +166,11 @@ class Account extends DataClass implements Insertable<Account> {
     {
       map['type'] = Variable<String>($AccountsTable.$convertertype.toSql(type));
     }
+    {
+      map['provider'] = Variable<String>(
+        $AccountsTable.$converterprovider.toSql(provider),
+      );
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -155,6 +180,7 @@ class Account extends DataClass implements Insertable<Account> {
       uid: Value(uid),
       email: Value(email),
       type: Value(type),
+      provider: Value(provider),
       createdAt: Value(createdAt),
     );
   }
@@ -170,6 +196,9 @@ class Account extends DataClass implements Insertable<Account> {
       type: $AccountsTable.$convertertype.fromJson(
         serializer.fromJson<String>(json['type']),
       ),
+      provider: $AccountsTable.$converterprovider.fromJson(
+        serializer.fromJson<String>(json['provider']),
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -182,6 +211,9 @@ class Account extends DataClass implements Insertable<Account> {
       'type': serializer.toJson<String>(
         $AccountsTable.$convertertype.toJson(type),
       ),
+      'provider': serializer.toJson<String>(
+        $AccountsTable.$converterprovider.toJson(provider),
+      ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -190,11 +222,13 @@ class Account extends DataClass implements Insertable<Account> {
     String? uid,
     String? email,
     AccountType? type,
+    AuthProvider? provider,
     DateTime? createdAt,
   }) => Account(
     uid: uid ?? this.uid,
     email: email ?? this.email,
     type: type ?? this.type,
+    provider: provider ?? this.provider,
     createdAt: createdAt ?? this.createdAt,
   );
   Account copyWithCompanion(AccountsCompanion data) {
@@ -202,6 +236,7 @@ class Account extends DataClass implements Insertable<Account> {
       uid: data.uid.present ? data.uid.value : this.uid,
       email: data.email.present ? data.email.value : this.email,
       type: data.type.present ? data.type.value : this.type,
+      provider: data.provider.present ? data.provider.value : this.provider,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -212,13 +247,14 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('uid: $uid, ')
           ..write('email: $email, ')
           ..write('type: $type, ')
+          ..write('provider: $provider, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uid, email, type, createdAt);
+  int get hashCode => Object.hash(uid, email, type, provider, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -226,6 +262,7 @@ class Account extends DataClass implements Insertable<Account> {
           other.uid == this.uid &&
           other.email == this.email &&
           other.type == this.type &&
+          other.provider == this.provider &&
           other.createdAt == this.createdAt);
 }
 
@@ -233,12 +270,14 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<String> uid;
   final Value<String> email;
   final Value<AccountType> type;
+  final Value<AuthProvider> provider;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const AccountsCompanion({
     this.uid = const Value.absent(),
     this.email = const Value.absent(),
     this.type = const Value.absent(),
+    this.provider = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -246,6 +285,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     required String uid,
     required String email,
     required AccountType type,
+    this.provider = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : uid = Value(uid),
@@ -256,6 +296,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<String>? uid,
     Expression<String>? email,
     Expression<String>? type,
+    Expression<String>? provider,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -263,6 +304,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (uid != null) 'uid': uid,
       if (email != null) 'email': email,
       if (type != null) 'type': type,
+      if (provider != null) 'provider': provider,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -272,6 +314,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<String>? uid,
     Value<String>? email,
     Value<AccountType>? type,
+    Value<AuthProvider>? provider,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -279,6 +322,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       uid: uid ?? this.uid,
       email: email ?? this.email,
       type: type ?? this.type,
+      provider: provider ?? this.provider,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -298,6 +342,11 @@ class AccountsCompanion extends UpdateCompanion<Account> {
         $AccountsTable.$convertertype.toSql(type.value),
       );
     }
+    if (provider.present) {
+      map['provider'] = Variable<String>(
+        $AccountsTable.$converterprovider.toSql(provider.value),
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -313,6 +362,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('uid: $uid, ')
           ..write('email: $email, ')
           ..write('type: $type, ')
+          ..write('provider: $provider, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -961,9 +1011,6 @@ class $DaysGroupTable extends DaysGroup
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES routines (id) ON UPDATE CASCADE ON DELETE CASCADE',
-    ),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -1317,6 +1364,962 @@ class DaysGroupCompanion extends UpdateCompanion<DaysGroupData> {
           ..write('dayName: $dayName, ')
           ..write('isSynced: $isSynced, ')
           ..write('routineId: $routineId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RoutineItemsTable extends RoutineItems
+    with TableInfo<$RoutineItemsTable, RoutineItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RoutineItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _apiIdMeta = const VerificationMeta('apiId');
+  @override
+  late final GeneratedColumn<int> apiId = GeneratedColumn<int>(
+    'api_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _indexMeta = const VerificationMeta('index');
+  @override
+  late final GeneratedColumn<int> index = GeneratedColumn<int>(
+    'index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: () => 0,
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    clientDefault: () => false,
+  );
+  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
+    'exerciseId',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+    'exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayIdMeta = const VerificationMeta('dayId');
+  @override
+  late final GeneratedColumn<int> dayId = GeneratedColumn<int>(
+    'day_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    apiId,
+    index,
+    notes,
+    version,
+    isSynced,
+    exerciseId,
+    dayId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'routine_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RoutineItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('api_id')) {
+      context.handle(
+        _apiIdMeta,
+        apiId.isAcceptableOrUnknown(data['api_id']!, _apiIdMeta),
+      );
+    }
+    if (data.containsKey('index')) {
+      context.handle(
+        _indexMeta,
+        index.isAcceptableOrUnknown(data['index']!, _indexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_indexMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+        _exerciseIdMeta,
+        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('day_id')) {
+      context.handle(
+        _dayIdMeta,
+        dayId.isAcceptableOrUnknown(data['day_id']!, _dayIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RoutineItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RoutineItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      apiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}api_id'],
+      ),
+      index: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}index'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      isSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_synced'],
+      )!,
+      exerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_id'],
+      )!,
+      dayId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_id'],
+      )!,
+    );
+  }
+
+  @override
+  $RoutineItemsTable createAlias(String alias) {
+    return $RoutineItemsTable(attachedDatabase, alias);
+  }
+}
+
+class RoutineItem extends DataClass implements Insertable<RoutineItem> {
+  final int id;
+  final int? apiId;
+  final int index;
+  final String? notes;
+  final int version;
+  final bool isSynced;
+  final String exerciseId;
+  final int dayId;
+  const RoutineItem({
+    required this.id,
+    this.apiId,
+    required this.index,
+    this.notes,
+    required this.version,
+    required this.isSynced,
+    required this.exerciseId,
+    required this.dayId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || apiId != null) {
+      map['api_id'] = Variable<int>(apiId);
+    }
+    map['index'] = Variable<int>(index);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['version'] = Variable<int>(version);
+    map['is_synced'] = Variable<bool>(isSynced);
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['day_id'] = Variable<int>(dayId);
+    return map;
+  }
+
+  RoutineItemsCompanion toCompanion(bool nullToAbsent) {
+    return RoutineItemsCompanion(
+      id: Value(id),
+      apiId: apiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(apiId),
+      index: Value(index),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      version: Value(version),
+      isSynced: Value(isSynced),
+      exerciseId: Value(exerciseId),
+      dayId: Value(dayId),
+    );
+  }
+
+  factory RoutineItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RoutineItem(
+      id: serializer.fromJson<int>(json['id']),
+      apiId: serializer.fromJson<int?>(json['apiId']),
+      index: serializer.fromJson<int>(json['index']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      version: serializer.fromJson<int>(json['version']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      dayId: serializer.fromJson<int>(json['dayId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'apiId': serializer.toJson<int?>(apiId),
+      'index': serializer.toJson<int>(index),
+      'notes': serializer.toJson<String?>(notes),
+      'version': serializer.toJson<int>(version),
+      'isSynced': serializer.toJson<bool>(isSynced),
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'dayId': serializer.toJson<int>(dayId),
+    };
+  }
+
+  RoutineItem copyWith({
+    int? id,
+    Value<int?> apiId = const Value.absent(),
+    int? index,
+    Value<String?> notes = const Value.absent(),
+    int? version,
+    bool? isSynced,
+    String? exerciseId,
+    int? dayId,
+  }) => RoutineItem(
+    id: id ?? this.id,
+    apiId: apiId.present ? apiId.value : this.apiId,
+    index: index ?? this.index,
+    notes: notes.present ? notes.value : this.notes,
+    version: version ?? this.version,
+    isSynced: isSynced ?? this.isSynced,
+    exerciseId: exerciseId ?? this.exerciseId,
+    dayId: dayId ?? this.dayId,
+  );
+  RoutineItem copyWithCompanion(RoutineItemsCompanion data) {
+    return RoutineItem(
+      id: data.id.present ? data.id.value : this.id,
+      apiId: data.apiId.present ? data.apiId.value : this.apiId,
+      index: data.index.present ? data.index.value : this.index,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      version: data.version.present ? data.version.value : this.version,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      exerciseId: data.exerciseId.present
+          ? data.exerciseId.value
+          : this.exerciseId,
+      dayId: data.dayId.present ? data.dayId.value : this.dayId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutineItem(')
+          ..write('id: $id, ')
+          ..write('apiId: $apiId, ')
+          ..write('index: $index, ')
+          ..write('notes: $notes, ')
+          ..write('version: $version, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('dayId: $dayId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    apiId,
+    index,
+    notes,
+    version,
+    isSynced,
+    exerciseId,
+    dayId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RoutineItem &&
+          other.id == this.id &&
+          other.apiId == this.apiId &&
+          other.index == this.index &&
+          other.notes == this.notes &&
+          other.version == this.version &&
+          other.isSynced == this.isSynced &&
+          other.exerciseId == this.exerciseId &&
+          other.dayId == this.dayId);
+}
+
+class RoutineItemsCompanion extends UpdateCompanion<RoutineItem> {
+  final Value<int> id;
+  final Value<int?> apiId;
+  final Value<int> index;
+  final Value<String?> notes;
+  final Value<int> version;
+  final Value<bool> isSynced;
+  final Value<String> exerciseId;
+  final Value<int> dayId;
+  const RoutineItemsCompanion({
+    this.id = const Value.absent(),
+    this.apiId = const Value.absent(),
+    this.index = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.dayId = const Value.absent(),
+  });
+  RoutineItemsCompanion.insert({
+    this.id = const Value.absent(),
+    this.apiId = const Value.absent(),
+    required int index,
+    this.notes = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    required String exerciseId,
+    required int dayId,
+  }) : index = Value(index),
+       exerciseId = Value(exerciseId),
+       dayId = Value(dayId);
+  static Insertable<RoutineItem> custom({
+    Expression<int>? id,
+    Expression<int>? apiId,
+    Expression<int>? index,
+    Expression<String>? notes,
+    Expression<int>? version,
+    Expression<bool>? isSynced,
+    Expression<String>? exerciseId,
+    Expression<int>? dayId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (apiId != null) 'api_id': apiId,
+      if (index != null) 'index': index,
+      if (notes != null) 'notes': notes,
+      if (version != null) 'version': version,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (dayId != null) 'day_id': dayId,
+    });
+  }
+
+  RoutineItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? apiId,
+    Value<int>? index,
+    Value<String?>? notes,
+    Value<int>? version,
+    Value<bool>? isSynced,
+    Value<String>? exerciseId,
+    Value<int>? dayId,
+  }) {
+    return RoutineItemsCompanion(
+      id: id ?? this.id,
+      apiId: apiId ?? this.apiId,
+      index: index ?? this.index,
+      notes: notes ?? this.notes,
+      version: version ?? this.version,
+      isSynced: isSynced ?? this.isSynced,
+      exerciseId: exerciseId ?? this.exerciseId,
+      dayId: dayId ?? this.dayId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (apiId.present) {
+      map['api_id'] = Variable<int>(apiId.value);
+    }
+    if (index.present) {
+      map['index'] = Variable<int>(index.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (dayId.present) {
+      map['day_id'] = Variable<int>(dayId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutineItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('apiId: $apiId, ')
+          ..write('index: $index, ')
+          ..write('notes: $notes, ')
+          ..write('version: $version, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('dayId: $dayId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RoutineSetsTable extends RoutineSets
+    with TableInfo<$RoutineSetsTable, RoutineSet> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RoutineSetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _apiIdMeta = const VerificationMeta('apiId');
+  @override
+  late final GeneratedColumn<int> apiId = GeneratedColumn<int>(
+    'api_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roundIndexMeta = const VerificationMeta(
+    'roundIndex',
+  );
+  @override
+  late final GeneratedColumn<int> roundIndex = GeneratedColumn<int>(
+    'round_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repsCountMeta = const VerificationMeta(
+    'repsCount',
+  );
+  @override
+  late final GeneratedColumn<int> repsCount = GeneratedColumn<int>(
+    'reps_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: () => 0,
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    clientDefault: () => false,
+  );
+  static const VerificationMeta _routineItemIdMeta = const VerificationMeta(
+    'routineItemId',
+  );
+  @override
+  late final GeneratedColumn<int> routineItemId = GeneratedColumn<int>(
+    'routine_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    apiId,
+    roundIndex,
+    repsCount,
+    version,
+    isSynced,
+    routineItemId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'routine_sets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RoutineSet> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('api_id')) {
+      context.handle(
+        _apiIdMeta,
+        apiId.isAcceptableOrUnknown(data['api_id']!, _apiIdMeta),
+      );
+    }
+    if (data.containsKey('round_index')) {
+      context.handle(
+        _roundIndexMeta,
+        roundIndex.isAcceptableOrUnknown(data['round_index']!, _roundIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roundIndexMeta);
+    }
+    if (data.containsKey('reps_count')) {
+      context.handle(
+        _repsCountMeta,
+        repsCount.isAcceptableOrUnknown(data['reps_count']!, _repsCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_repsCountMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
+    if (data.containsKey('routine_item_id')) {
+      context.handle(
+        _routineItemIdMeta,
+        routineItemId.isAcceptableOrUnknown(
+          data['routine_item_id']!,
+          _routineItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_routineItemIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RoutineSet map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RoutineSet(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      apiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}api_id'],
+      ),
+      roundIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}round_index'],
+      )!,
+      repsCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps_count'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      isSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_synced'],
+      )!,
+      routineItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}routine_item_id'],
+      )!,
+    );
+  }
+
+  @override
+  $RoutineSetsTable createAlias(String alias) {
+    return $RoutineSetsTable(attachedDatabase, alias);
+  }
+}
+
+class RoutineSet extends DataClass implements Insertable<RoutineSet> {
+  final int id;
+  final int? apiId;
+  final int roundIndex;
+  final int repsCount;
+  final int version;
+  final bool isSynced;
+  final int routineItemId;
+  const RoutineSet({
+    required this.id,
+    this.apiId,
+    required this.roundIndex,
+    required this.repsCount,
+    required this.version,
+    required this.isSynced,
+    required this.routineItemId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || apiId != null) {
+      map['api_id'] = Variable<int>(apiId);
+    }
+    map['round_index'] = Variable<int>(roundIndex);
+    map['reps_count'] = Variable<int>(repsCount);
+    map['version'] = Variable<int>(version);
+    map['is_synced'] = Variable<bool>(isSynced);
+    map['routine_item_id'] = Variable<int>(routineItemId);
+    return map;
+  }
+
+  RoutineSetsCompanion toCompanion(bool nullToAbsent) {
+    return RoutineSetsCompanion(
+      id: Value(id),
+      apiId: apiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(apiId),
+      roundIndex: Value(roundIndex),
+      repsCount: Value(repsCount),
+      version: Value(version),
+      isSynced: Value(isSynced),
+      routineItemId: Value(routineItemId),
+    );
+  }
+
+  factory RoutineSet.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RoutineSet(
+      id: serializer.fromJson<int>(json['id']),
+      apiId: serializer.fromJson<int?>(json['apiId']),
+      roundIndex: serializer.fromJson<int>(json['roundIndex']),
+      repsCount: serializer.fromJson<int>(json['repsCount']),
+      version: serializer.fromJson<int>(json['version']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      routineItemId: serializer.fromJson<int>(json['routineItemId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'apiId': serializer.toJson<int?>(apiId),
+      'roundIndex': serializer.toJson<int>(roundIndex),
+      'repsCount': serializer.toJson<int>(repsCount),
+      'version': serializer.toJson<int>(version),
+      'isSynced': serializer.toJson<bool>(isSynced),
+      'routineItemId': serializer.toJson<int>(routineItemId),
+    };
+  }
+
+  RoutineSet copyWith({
+    int? id,
+    Value<int?> apiId = const Value.absent(),
+    int? roundIndex,
+    int? repsCount,
+    int? version,
+    bool? isSynced,
+    int? routineItemId,
+  }) => RoutineSet(
+    id: id ?? this.id,
+    apiId: apiId.present ? apiId.value : this.apiId,
+    roundIndex: roundIndex ?? this.roundIndex,
+    repsCount: repsCount ?? this.repsCount,
+    version: version ?? this.version,
+    isSynced: isSynced ?? this.isSynced,
+    routineItemId: routineItemId ?? this.routineItemId,
+  );
+  RoutineSet copyWithCompanion(RoutineSetsCompanion data) {
+    return RoutineSet(
+      id: data.id.present ? data.id.value : this.id,
+      apiId: data.apiId.present ? data.apiId.value : this.apiId,
+      roundIndex: data.roundIndex.present
+          ? data.roundIndex.value
+          : this.roundIndex,
+      repsCount: data.repsCount.present ? data.repsCount.value : this.repsCount,
+      version: data.version.present ? data.version.value : this.version,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      routineItemId: data.routineItemId.present
+          ? data.routineItemId.value
+          : this.routineItemId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutineSet(')
+          ..write('id: $id, ')
+          ..write('apiId: $apiId, ')
+          ..write('roundIndex: $roundIndex, ')
+          ..write('repsCount: $repsCount, ')
+          ..write('version: $version, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('routineItemId: $routineItemId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    apiId,
+    roundIndex,
+    repsCount,
+    version,
+    isSynced,
+    routineItemId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RoutineSet &&
+          other.id == this.id &&
+          other.apiId == this.apiId &&
+          other.roundIndex == this.roundIndex &&
+          other.repsCount == this.repsCount &&
+          other.version == this.version &&
+          other.isSynced == this.isSynced &&
+          other.routineItemId == this.routineItemId);
+}
+
+class RoutineSetsCompanion extends UpdateCompanion<RoutineSet> {
+  final Value<int> id;
+  final Value<int?> apiId;
+  final Value<int> roundIndex;
+  final Value<int> repsCount;
+  final Value<int> version;
+  final Value<bool> isSynced;
+  final Value<int> routineItemId;
+  const RoutineSetsCompanion({
+    this.id = const Value.absent(),
+    this.apiId = const Value.absent(),
+    this.roundIndex = const Value.absent(),
+    this.repsCount = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.routineItemId = const Value.absent(),
+  });
+  RoutineSetsCompanion.insert({
+    this.id = const Value.absent(),
+    this.apiId = const Value.absent(),
+    required int roundIndex,
+    required int repsCount,
+    this.version = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    required int routineItemId,
+  }) : roundIndex = Value(roundIndex),
+       repsCount = Value(repsCount),
+       routineItemId = Value(routineItemId);
+  static Insertable<RoutineSet> custom({
+    Expression<int>? id,
+    Expression<int>? apiId,
+    Expression<int>? roundIndex,
+    Expression<int>? repsCount,
+    Expression<int>? version,
+    Expression<bool>? isSynced,
+    Expression<int>? routineItemId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (apiId != null) 'api_id': apiId,
+      if (roundIndex != null) 'round_index': roundIndex,
+      if (repsCount != null) 'reps_count': repsCount,
+      if (version != null) 'version': version,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (routineItemId != null) 'routine_item_id': routineItemId,
+    });
+  }
+
+  RoutineSetsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? apiId,
+    Value<int>? roundIndex,
+    Value<int>? repsCount,
+    Value<int>? version,
+    Value<bool>? isSynced,
+    Value<int>? routineItemId,
+  }) {
+    return RoutineSetsCompanion(
+      id: id ?? this.id,
+      apiId: apiId ?? this.apiId,
+      roundIndex: roundIndex ?? this.roundIndex,
+      repsCount: repsCount ?? this.repsCount,
+      version: version ?? this.version,
+      isSynced: isSynced ?? this.isSynced,
+      routineItemId: routineItemId ?? this.routineItemId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (apiId.present) {
+      map['api_id'] = Variable<int>(apiId.value);
+    }
+    if (roundIndex.present) {
+      map['round_index'] = Variable<int>(roundIndex.value);
+    }
+    if (repsCount.present) {
+      map['reps_count'] = Variable<int>(repsCount.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (routineItemId.present) {
+      map['routine_item_id'] = Variable<int>(routineItemId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutineSetsCompanion(')
+          ..write('id: $id, ')
+          ..write('apiId: $apiId, ')
+          ..write('roundIndex: $roundIndex, ')
+          ..write('repsCount: $repsCount, ')
+          ..write('version: $version, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('routineItemId: $routineItemId')
           ..write(')'))
         .toString();
   }
@@ -2256,971 +3259,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   }
 }
 
-class $RoutineItemsTable extends RoutineItems
-    with TableInfo<$RoutineItemsTable, RoutineItem> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $RoutineItemsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _apiIdMeta = const VerificationMeta('apiId');
-  @override
-  late final GeneratedColumn<int> apiId = GeneratedColumn<int>(
-    'api_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _indexMeta = const VerificationMeta('index');
-  @override
-  late final GeneratedColumn<int> index = GeneratedColumn<int>(
-    'index',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
-  @override
-  late final GeneratedColumn<int> version = GeneratedColumn<int>(
-    'version',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    clientDefault: () => 0,
-  );
-  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
-    'isSynced',
-  );
-  @override
-  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
-    'is_synced',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_synced" IN (0, 1))',
-    ),
-    clientDefault: () => false,
-  );
-  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
-    'exerciseId',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
-    'exercise_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES exercises (api_id) ON UPDATE CASCADE ON DELETE CASCADE',
-    ),
-  );
-  static const VerificationMeta _dayIdMeta = const VerificationMeta('dayId');
-  @override
-  late final GeneratedColumn<int> dayId = GeneratedColumn<int>(
-    'day_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES days_group (id) ON UPDATE CASCADE ON DELETE CASCADE',
-    ),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    apiId,
-    index,
-    notes,
-    version,
-    isSynced,
-    exerciseId,
-    dayId,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'routine_items';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<RoutineItem> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('api_id')) {
-      context.handle(
-        _apiIdMeta,
-        apiId.isAcceptableOrUnknown(data['api_id']!, _apiIdMeta),
-      );
-    }
-    if (data.containsKey('index')) {
-      context.handle(
-        _indexMeta,
-        index.isAcceptableOrUnknown(data['index']!, _indexMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_indexMeta);
-    }
-    if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
-    }
-    if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
-    }
-    if (data.containsKey('is_synced')) {
-      context.handle(
-        _isSyncedMeta,
-        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
-      );
-    }
-    if (data.containsKey('exercise_id')) {
-      context.handle(
-        _exerciseIdMeta,
-        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_exerciseIdMeta);
-    }
-    if (data.containsKey('day_id')) {
-      context.handle(
-        _dayIdMeta,
-        dayId.isAcceptableOrUnknown(data['day_id']!, _dayIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dayIdMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  RoutineItem map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return RoutineItem(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      apiId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}api_id'],
-      ),
-      index: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}index'],
-      )!,
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      ),
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
-      isSynced: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_synced'],
-      )!,
-      exerciseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_id'],
-      )!,
-      dayId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}day_id'],
-      )!,
-    );
-  }
-
-  @override
-  $RoutineItemsTable createAlias(String alias) {
-    return $RoutineItemsTable(attachedDatabase, alias);
-  }
-}
-
-class RoutineItem extends DataClass implements Insertable<RoutineItem> {
-  final int id;
-  final int? apiId;
-  final int index;
-  final String? notes;
-  final int version;
-  final bool isSynced;
-  final String exerciseId;
-  final int dayId;
-  const RoutineItem({
-    required this.id,
-    this.apiId,
-    required this.index,
-    this.notes,
-    required this.version,
-    required this.isSynced,
-    required this.exerciseId,
-    required this.dayId,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    if (!nullToAbsent || apiId != null) {
-      map['api_id'] = Variable<int>(apiId);
-    }
-    map['index'] = Variable<int>(index);
-    if (!nullToAbsent || notes != null) {
-      map['notes'] = Variable<String>(notes);
-    }
-    map['version'] = Variable<int>(version);
-    map['is_synced'] = Variable<bool>(isSynced);
-    map['exercise_id'] = Variable<String>(exerciseId);
-    map['day_id'] = Variable<int>(dayId);
-    return map;
-  }
-
-  RoutineItemsCompanion toCompanion(bool nullToAbsent) {
-    return RoutineItemsCompanion(
-      id: Value(id),
-      apiId: apiId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(apiId),
-      index: Value(index),
-      notes: notes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(notes),
-      version: Value(version),
-      isSynced: Value(isSynced),
-      exerciseId: Value(exerciseId),
-      dayId: Value(dayId),
-    );
-  }
-
-  factory RoutineItem.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return RoutineItem(
-      id: serializer.fromJson<int>(json['id']),
-      apiId: serializer.fromJson<int?>(json['apiId']),
-      index: serializer.fromJson<int>(json['index']),
-      notes: serializer.fromJson<String?>(json['notes']),
-      version: serializer.fromJson<int>(json['version']),
-      isSynced: serializer.fromJson<bool>(json['isSynced']),
-      exerciseId: serializer.fromJson<String>(json['exerciseId']),
-      dayId: serializer.fromJson<int>(json['dayId']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'apiId': serializer.toJson<int?>(apiId),
-      'index': serializer.toJson<int>(index),
-      'notes': serializer.toJson<String?>(notes),
-      'version': serializer.toJson<int>(version),
-      'isSynced': serializer.toJson<bool>(isSynced),
-      'exerciseId': serializer.toJson<String>(exerciseId),
-      'dayId': serializer.toJson<int>(dayId),
-    };
-  }
-
-  RoutineItem copyWith({
-    int? id,
-    Value<int?> apiId = const Value.absent(),
-    int? index,
-    Value<String?> notes = const Value.absent(),
-    int? version,
-    bool? isSynced,
-    String? exerciseId,
-    int? dayId,
-  }) => RoutineItem(
-    id: id ?? this.id,
-    apiId: apiId.present ? apiId.value : this.apiId,
-    index: index ?? this.index,
-    notes: notes.present ? notes.value : this.notes,
-    version: version ?? this.version,
-    isSynced: isSynced ?? this.isSynced,
-    exerciseId: exerciseId ?? this.exerciseId,
-    dayId: dayId ?? this.dayId,
-  );
-  RoutineItem copyWithCompanion(RoutineItemsCompanion data) {
-    return RoutineItem(
-      id: data.id.present ? data.id.value : this.id,
-      apiId: data.apiId.present ? data.apiId.value : this.apiId,
-      index: data.index.present ? data.index.value : this.index,
-      notes: data.notes.present ? data.notes.value : this.notes,
-      version: data.version.present ? data.version.value : this.version,
-      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
-      exerciseId: data.exerciseId.present
-          ? data.exerciseId.value
-          : this.exerciseId,
-      dayId: data.dayId.present ? data.dayId.value : this.dayId,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RoutineItem(')
-          ..write('id: $id, ')
-          ..write('apiId: $apiId, ')
-          ..write('index: $index, ')
-          ..write('notes: $notes, ')
-          ..write('version: $version, ')
-          ..write('isSynced: $isSynced, ')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('dayId: $dayId')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    apiId,
-    index,
-    notes,
-    version,
-    isSynced,
-    exerciseId,
-    dayId,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is RoutineItem &&
-          other.id == this.id &&
-          other.apiId == this.apiId &&
-          other.index == this.index &&
-          other.notes == this.notes &&
-          other.version == this.version &&
-          other.isSynced == this.isSynced &&
-          other.exerciseId == this.exerciseId &&
-          other.dayId == this.dayId);
-}
-
-class RoutineItemsCompanion extends UpdateCompanion<RoutineItem> {
-  final Value<int> id;
-  final Value<int?> apiId;
-  final Value<int> index;
-  final Value<String?> notes;
-  final Value<int> version;
-  final Value<bool> isSynced;
-  final Value<String> exerciseId;
-  final Value<int> dayId;
-  const RoutineItemsCompanion({
-    this.id = const Value.absent(),
-    this.apiId = const Value.absent(),
-    this.index = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.version = const Value.absent(),
-    this.isSynced = const Value.absent(),
-    this.exerciseId = const Value.absent(),
-    this.dayId = const Value.absent(),
-  });
-  RoutineItemsCompanion.insert({
-    this.id = const Value.absent(),
-    this.apiId = const Value.absent(),
-    required int index,
-    this.notes = const Value.absent(),
-    this.version = const Value.absent(),
-    this.isSynced = const Value.absent(),
-    required String exerciseId,
-    required int dayId,
-  }) : index = Value(index),
-       exerciseId = Value(exerciseId),
-       dayId = Value(dayId);
-  static Insertable<RoutineItem> custom({
-    Expression<int>? id,
-    Expression<int>? apiId,
-    Expression<int>? index,
-    Expression<String>? notes,
-    Expression<int>? version,
-    Expression<bool>? isSynced,
-    Expression<String>? exerciseId,
-    Expression<int>? dayId,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (apiId != null) 'api_id': apiId,
-      if (index != null) 'index': index,
-      if (notes != null) 'notes': notes,
-      if (version != null) 'version': version,
-      if (isSynced != null) 'is_synced': isSynced,
-      if (exerciseId != null) 'exercise_id': exerciseId,
-      if (dayId != null) 'day_id': dayId,
-    });
-  }
-
-  RoutineItemsCompanion copyWith({
-    Value<int>? id,
-    Value<int?>? apiId,
-    Value<int>? index,
-    Value<String?>? notes,
-    Value<int>? version,
-    Value<bool>? isSynced,
-    Value<String>? exerciseId,
-    Value<int>? dayId,
-  }) {
-    return RoutineItemsCompanion(
-      id: id ?? this.id,
-      apiId: apiId ?? this.apiId,
-      index: index ?? this.index,
-      notes: notes ?? this.notes,
-      version: version ?? this.version,
-      isSynced: isSynced ?? this.isSynced,
-      exerciseId: exerciseId ?? this.exerciseId,
-      dayId: dayId ?? this.dayId,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (apiId.present) {
-      map['api_id'] = Variable<int>(apiId.value);
-    }
-    if (index.present) {
-      map['index'] = Variable<int>(index.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    if (version.present) {
-      map['version'] = Variable<int>(version.value);
-    }
-    if (isSynced.present) {
-      map['is_synced'] = Variable<bool>(isSynced.value);
-    }
-    if (exerciseId.present) {
-      map['exercise_id'] = Variable<String>(exerciseId.value);
-    }
-    if (dayId.present) {
-      map['day_id'] = Variable<int>(dayId.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RoutineItemsCompanion(')
-          ..write('id: $id, ')
-          ..write('apiId: $apiId, ')
-          ..write('index: $index, ')
-          ..write('notes: $notes, ')
-          ..write('version: $version, ')
-          ..write('isSynced: $isSynced, ')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('dayId: $dayId')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $RoutineSetsTable extends RoutineSets
-    with TableInfo<$RoutineSetsTable, RoutineSet> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $RoutineSetsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _apiIdMeta = const VerificationMeta('apiId');
-  @override
-  late final GeneratedColumn<int> apiId = GeneratedColumn<int>(
-    'api_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _roundIndexMeta = const VerificationMeta(
-    'roundIndex',
-  );
-  @override
-  late final GeneratedColumn<int> roundIndex = GeneratedColumn<int>(
-    'round_index',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _repsCountMeta = const VerificationMeta(
-    'repsCount',
-  );
-  @override
-  late final GeneratedColumn<int> repsCount = GeneratedColumn<int>(
-    'reps_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
-  @override
-  late final GeneratedColumn<int> version = GeneratedColumn<int>(
-    'version',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    clientDefault: () => 0,
-  );
-  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
-    'isSynced',
-  );
-  @override
-  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
-    'is_synced',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_synced" IN (0, 1))',
-    ),
-    clientDefault: () => false,
-  );
-  static const VerificationMeta _routineItemIdMeta = const VerificationMeta(
-    'routineItemId',
-  );
-  @override
-  late final GeneratedColumn<int> routineItemId = GeneratedColumn<int>(
-    'routine_item_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES routine_items (id) ON UPDATE CASCADE ON DELETE CASCADE',
-    ),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    apiId,
-    roundIndex,
-    repsCount,
-    version,
-    isSynced,
-    routineItemId,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'routine_sets';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<RoutineSet> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('api_id')) {
-      context.handle(
-        _apiIdMeta,
-        apiId.isAcceptableOrUnknown(data['api_id']!, _apiIdMeta),
-      );
-    }
-    if (data.containsKey('round_index')) {
-      context.handle(
-        _roundIndexMeta,
-        roundIndex.isAcceptableOrUnknown(data['round_index']!, _roundIndexMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_roundIndexMeta);
-    }
-    if (data.containsKey('reps_count')) {
-      context.handle(
-        _repsCountMeta,
-        repsCount.isAcceptableOrUnknown(data['reps_count']!, _repsCountMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_repsCountMeta);
-    }
-    if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
-    }
-    if (data.containsKey('is_synced')) {
-      context.handle(
-        _isSyncedMeta,
-        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
-      );
-    }
-    if (data.containsKey('routine_item_id')) {
-      context.handle(
-        _routineItemIdMeta,
-        routineItemId.isAcceptableOrUnknown(
-          data['routine_item_id']!,
-          _routineItemIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_routineItemIdMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  RoutineSet map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return RoutineSet(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      apiId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}api_id'],
-      ),
-      roundIndex: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}round_index'],
-      )!,
-      repsCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}reps_count'],
-      )!,
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
-      isSynced: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_synced'],
-      )!,
-      routineItemId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}routine_item_id'],
-      )!,
-    );
-  }
-
-  @override
-  $RoutineSetsTable createAlias(String alias) {
-    return $RoutineSetsTable(attachedDatabase, alias);
-  }
-}
-
-class RoutineSet extends DataClass implements Insertable<RoutineSet> {
-  final int id;
-  final int? apiId;
-  final int roundIndex;
-  final int repsCount;
-  final int version;
-  final bool isSynced;
-  final int routineItemId;
-  const RoutineSet({
-    required this.id,
-    this.apiId,
-    required this.roundIndex,
-    required this.repsCount,
-    required this.version,
-    required this.isSynced,
-    required this.routineItemId,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    if (!nullToAbsent || apiId != null) {
-      map['api_id'] = Variable<int>(apiId);
-    }
-    map['round_index'] = Variable<int>(roundIndex);
-    map['reps_count'] = Variable<int>(repsCount);
-    map['version'] = Variable<int>(version);
-    map['is_synced'] = Variable<bool>(isSynced);
-    map['routine_item_id'] = Variable<int>(routineItemId);
-    return map;
-  }
-
-  RoutineSetsCompanion toCompanion(bool nullToAbsent) {
-    return RoutineSetsCompanion(
-      id: Value(id),
-      apiId: apiId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(apiId),
-      roundIndex: Value(roundIndex),
-      repsCount: Value(repsCount),
-      version: Value(version),
-      isSynced: Value(isSynced),
-      routineItemId: Value(routineItemId),
-    );
-  }
-
-  factory RoutineSet.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return RoutineSet(
-      id: serializer.fromJson<int>(json['id']),
-      apiId: serializer.fromJson<int?>(json['apiId']),
-      roundIndex: serializer.fromJson<int>(json['roundIndex']),
-      repsCount: serializer.fromJson<int>(json['repsCount']),
-      version: serializer.fromJson<int>(json['version']),
-      isSynced: serializer.fromJson<bool>(json['isSynced']),
-      routineItemId: serializer.fromJson<int>(json['routineItemId']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'apiId': serializer.toJson<int?>(apiId),
-      'roundIndex': serializer.toJson<int>(roundIndex),
-      'repsCount': serializer.toJson<int>(repsCount),
-      'version': serializer.toJson<int>(version),
-      'isSynced': serializer.toJson<bool>(isSynced),
-      'routineItemId': serializer.toJson<int>(routineItemId),
-    };
-  }
-
-  RoutineSet copyWith({
-    int? id,
-    Value<int?> apiId = const Value.absent(),
-    int? roundIndex,
-    int? repsCount,
-    int? version,
-    bool? isSynced,
-    int? routineItemId,
-  }) => RoutineSet(
-    id: id ?? this.id,
-    apiId: apiId.present ? apiId.value : this.apiId,
-    roundIndex: roundIndex ?? this.roundIndex,
-    repsCount: repsCount ?? this.repsCount,
-    version: version ?? this.version,
-    isSynced: isSynced ?? this.isSynced,
-    routineItemId: routineItemId ?? this.routineItemId,
-  );
-  RoutineSet copyWithCompanion(RoutineSetsCompanion data) {
-    return RoutineSet(
-      id: data.id.present ? data.id.value : this.id,
-      apiId: data.apiId.present ? data.apiId.value : this.apiId,
-      roundIndex: data.roundIndex.present
-          ? data.roundIndex.value
-          : this.roundIndex,
-      repsCount: data.repsCount.present ? data.repsCount.value : this.repsCount,
-      version: data.version.present ? data.version.value : this.version,
-      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
-      routineItemId: data.routineItemId.present
-          ? data.routineItemId.value
-          : this.routineItemId,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RoutineSet(')
-          ..write('id: $id, ')
-          ..write('apiId: $apiId, ')
-          ..write('roundIndex: $roundIndex, ')
-          ..write('repsCount: $repsCount, ')
-          ..write('version: $version, ')
-          ..write('isSynced: $isSynced, ')
-          ..write('routineItemId: $routineItemId')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    apiId,
-    roundIndex,
-    repsCount,
-    version,
-    isSynced,
-    routineItemId,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is RoutineSet &&
-          other.id == this.id &&
-          other.apiId == this.apiId &&
-          other.roundIndex == this.roundIndex &&
-          other.repsCount == this.repsCount &&
-          other.version == this.version &&
-          other.isSynced == this.isSynced &&
-          other.routineItemId == this.routineItemId);
-}
-
-class RoutineSetsCompanion extends UpdateCompanion<RoutineSet> {
-  final Value<int> id;
-  final Value<int?> apiId;
-  final Value<int> roundIndex;
-  final Value<int> repsCount;
-  final Value<int> version;
-  final Value<bool> isSynced;
-  final Value<int> routineItemId;
-  const RoutineSetsCompanion({
-    this.id = const Value.absent(),
-    this.apiId = const Value.absent(),
-    this.roundIndex = const Value.absent(),
-    this.repsCount = const Value.absent(),
-    this.version = const Value.absent(),
-    this.isSynced = const Value.absent(),
-    this.routineItemId = const Value.absent(),
-  });
-  RoutineSetsCompanion.insert({
-    this.id = const Value.absent(),
-    this.apiId = const Value.absent(),
-    required int roundIndex,
-    required int repsCount,
-    this.version = const Value.absent(),
-    this.isSynced = const Value.absent(),
-    required int routineItemId,
-  }) : roundIndex = Value(roundIndex),
-       repsCount = Value(repsCount),
-       routineItemId = Value(routineItemId);
-  static Insertable<RoutineSet> custom({
-    Expression<int>? id,
-    Expression<int>? apiId,
-    Expression<int>? roundIndex,
-    Expression<int>? repsCount,
-    Expression<int>? version,
-    Expression<bool>? isSynced,
-    Expression<int>? routineItemId,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (apiId != null) 'api_id': apiId,
-      if (roundIndex != null) 'round_index': roundIndex,
-      if (repsCount != null) 'reps_count': repsCount,
-      if (version != null) 'version': version,
-      if (isSynced != null) 'is_synced': isSynced,
-      if (routineItemId != null) 'routine_item_id': routineItemId,
-    });
-  }
-
-  RoutineSetsCompanion copyWith({
-    Value<int>? id,
-    Value<int?>? apiId,
-    Value<int>? roundIndex,
-    Value<int>? repsCount,
-    Value<int>? version,
-    Value<bool>? isSynced,
-    Value<int>? routineItemId,
-  }) {
-    return RoutineSetsCompanion(
-      id: id ?? this.id,
-      apiId: apiId ?? this.apiId,
-      roundIndex: roundIndex ?? this.roundIndex,
-      repsCount: repsCount ?? this.repsCount,
-      version: version ?? this.version,
-      isSynced: isSynced ?? this.isSynced,
-      routineItemId: routineItemId ?? this.routineItemId,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (apiId.present) {
-      map['api_id'] = Variable<int>(apiId.value);
-    }
-    if (roundIndex.present) {
-      map['round_index'] = Variable<int>(roundIndex.value);
-    }
-    if (repsCount.present) {
-      map['reps_count'] = Variable<int>(repsCount.value);
-    }
-    if (version.present) {
-      map['version'] = Variable<int>(version.value);
-    }
-    if (isSynced.present) {
-      map['is_synced'] = Variable<bool>(isSynced.value);
-    }
-    if (routineItemId.present) {
-      map['routine_item_id'] = Variable<int>(routineItemId.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RoutineSetsCompanion(')
-          ..write('id: $id, ')
-          ..write('apiId: $apiId, ')
-          ..write('roundIndex: $roundIndex, ')
-          ..write('repsCount: $repsCount, ')
-          ..write('version: $version, ')
-          ..write('isSynced: $isSynced, ')
-          ..write('routineItemId: $routineItemId')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $TSessionsTable extends TSessions
     with TableInfo<$TSessionsTable, TSession> {
   @override
@@ -3908,9 +3946,6 @@ class $TLogsTable extends TLogs with TableInfo<$TLogsTable, TLog> {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES t_sessions (ts_id) ON UPDATE CASCADE ON DELETE CASCADE',
-    ),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -7190,9 +7225,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AccountsTable accounts = $AccountsTable(this);
   late final $RoutinesTable routines = $RoutinesTable(this);
   late final $DaysGroupTable daysGroup = $DaysGroupTable(this);
-  late final $ExercisesTable exercises = $ExercisesTable(this);
   late final $RoutineItemsTable routineItems = $RoutineItemsTable(this);
   late final $RoutineSetsTable routineSets = $RoutineSetsTable(this);
+  late final $ExercisesTable exercises = $ExercisesTable(this);
   late final $TSessionsTable tSessions = $TSessionsTable(this);
   late final $TLogsTable tLogs = $TLogsTable(this);
   late final $MeasurementsTable measurements = $MeasurementsTable(this);
@@ -7206,88 +7241,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     accounts,
     routines,
     daysGroup,
-    exercises,
     routineItems,
     routineSets,
+    exercises,
     tSessions,
     tLogs,
     measurements,
     ingredients,
     dietLogs,
   ];
-  @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'routines',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('days_group', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'routines',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('days_group', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'exercises',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('routine_items', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'exercises',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('routine_items', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'days_group',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('routine_items', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'days_group',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('routine_items', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'routine_items',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('routine_sets', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'routine_items',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('routine_sets', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        't_sessions',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('t_logs', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        't_sessions',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('t_logs', kind: UpdateKind.update)],
-    ),
-  ]);
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
@@ -7298,6 +7260,7 @@ typedef $$AccountsTableCreateCompanionBuilder =
       required String uid,
       required String email,
       required AccountType type,
+      Value<AuthProvider> provider,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -7306,6 +7269,7 @@ typedef $$AccountsTableUpdateCompanionBuilder =
       Value<String> uid,
       Value<String> email,
       Value<AccountType> type,
+      Value<AuthProvider> provider,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -7334,6 +7298,12 @@ class $$AccountsTableFilterComposer
         column: $table.type,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnWithTypeConverterFilters<AuthProvider, AuthProvider, String>
+  get provider => $composableBuilder(
+    column: $table.provider,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
@@ -7365,6 +7335,11 @@ class $$AccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get provider => $composableBuilder(
+    column: $table.provider,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7388,6 +7363,9 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<AccountType, String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AuthProvider, String> get provider =>
+      $composableBuilder(column: $table.provider, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -7424,12 +7402,14 @@ class $$AccountsTableTableManager
                 Value<String> uid = const Value.absent(),
                 Value<String> email = const Value.absent(),
                 Value<AccountType> type = const Value.absent(),
+                Value<AuthProvider> provider = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 uid: uid,
                 email: email,
                 type: type,
+                provider: provider,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -7438,12 +7418,14 @@ class $$AccountsTableTableManager
                 required String uid,
                 required String email,
                 required AccountType type,
+                Value<AuthProvider> provider = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 uid: uid,
                 email: email,
                 type: type,
+                provider: provider,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -7493,29 +7475,6 @@ typedef $$RoutinesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
-
-final class $$RoutinesTableReferences
-    extends BaseReferences<_$AppDatabase, $RoutinesTable, Routine> {
-  $$RoutinesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$DaysGroupTable, List<DaysGroupData>>
-  _daysGroupRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.daysGroup,
-    aliasName: $_aliasNameGenerator(db.routines.id, db.daysGroup.routineId),
-  );
-
-  $$DaysGroupTableProcessedTableManager get daysGroupRefs {
-    final manager = $$DaysGroupTableTableManager(
-      $_db,
-      $_db.daysGroup,
-    ).filter((f) => f.routineId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_daysGroupRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$RoutinesTableFilterComposer
     extends Composer<_$AppDatabase, $RoutinesTable> {
@@ -7570,31 +7529,6 @@ class $$RoutinesTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  Expression<bool> daysGroupRefs(
-    Expression<bool> Function($$DaysGroupTableFilterComposer f) f,
-  ) {
-    final $$DaysGroupTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.daysGroup,
-      getReferencedColumn: (t) => t.routineId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DaysGroupTableFilterComposer(
-            $db: $db,
-            $table: $db.daysGroup,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$RoutinesTableOrderingComposer
@@ -7689,31 +7623,6 @@ class $$RoutinesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  Expression<T> daysGroupRefs<T extends Object>(
-    Expression<T> Function($$DaysGroupTableAnnotationComposer a) f,
-  ) {
-    final $$DaysGroupTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.daysGroup,
-      getReferencedColumn: (t) => t.routineId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DaysGroupTableAnnotationComposer(
-            $db: $db,
-            $table: $db.daysGroup,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$RoutinesTableTableManager
@@ -7727,9 +7636,9 @@ class $$RoutinesTableTableManager
           $$RoutinesTableAnnotationComposer,
           $$RoutinesTableCreateCompanionBuilder,
           $$RoutinesTableUpdateCompanionBuilder,
-          (Routine, $$RoutinesTableReferences),
+          (Routine, BaseReferences<_$AppDatabase, $RoutinesTable, Routine>),
           Routine,
-          PrefetchHooks Function({bool daysGroupRefs})
+          PrefetchHooks Function()
         > {
   $$RoutinesTableTableManager(_$AppDatabase db, $RoutinesTable table)
     : super(
@@ -7787,42 +7696,9 @@ class $$RoutinesTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$RoutinesTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({daysGroupRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (daysGroupRefs) db.daysGroup],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (daysGroupRefs)
-                    await $_getPrefetchedData<
-                      Routine,
-                      $RoutinesTable,
-                      DaysGroupData
-                    >(
-                      currentTable: table,
-                      referencedTable: $$RoutinesTableReferences
-                          ._daysGroupRefsTable(db),
-                      managerFromTypedResult: (p0) => $$RoutinesTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).daysGroupRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.routineId == item.id),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -7837,9 +7713,9 @@ typedef $$RoutinesTableProcessedTableManager =
       $$RoutinesTableAnnotationComposer,
       $$RoutinesTableCreateCompanionBuilder,
       $$RoutinesTableUpdateCompanionBuilder,
-      (Routine, $$RoutinesTableReferences),
+      (Routine, BaseReferences<_$AppDatabase, $RoutinesTable, Routine>),
       Routine,
-      PrefetchHooks Function({bool daysGroupRefs})
+      PrefetchHooks Function()
     >;
 typedef $$DaysGroupTableCreateCompanionBuilder =
     DaysGroupCompanion Function({
@@ -7861,48 +7737,6 @@ typedef $$DaysGroupTableUpdateCompanionBuilder =
       Value<bool> isSynced,
       Value<int> routineId,
     });
-
-final class $$DaysGroupTableReferences
-    extends BaseReferences<_$AppDatabase, $DaysGroupTable, DaysGroupData> {
-  $$DaysGroupTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $RoutinesTable _routineIdTable(_$AppDatabase db) =>
-      db.routines.createAlias(
-        $_aliasNameGenerator(db.daysGroup.routineId, db.routines.id),
-      );
-
-  $$RoutinesTableProcessedTableManager get routineId {
-    final $_column = $_itemColumn<int>('routine_id')!;
-
-    final manager = $$RoutinesTableTableManager(
-      $_db,
-      $_db.routines,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_routineIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<$RoutineItemsTable, List<RoutineItem>>
-  _routineItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.routineItems,
-    aliasName: $_aliasNameGenerator(db.daysGroup.id, db.routineItems.dayId),
-  );
-
-  $$RoutineItemsTableProcessedTableManager get routineItemsRefs {
-    final manager = $$RoutineItemsTableTableManager(
-      $_db,
-      $_db.routineItems,
-    ).filter((f) => f.dayId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_routineItemsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$DaysGroupTableFilterComposer
     extends Composer<_$AppDatabase, $DaysGroupTable> {
@@ -7943,53 +7777,10 @@ class $$DaysGroupTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$RoutinesTableFilterComposer get routineId {
-    final $$RoutinesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineId,
-      referencedTable: $db.routines,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutinesTableFilterComposer(
-            $db: $db,
-            $table: $db.routines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<bool> routineItemsRefs(
-    Expression<bool> Function($$RoutineItemsTableFilterComposer f) f,
-  ) {
-    final $$RoutineItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.dayId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
+  ColumnFilters<int> get routineId => $composableBuilder(
+    column: $table.routineId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$DaysGroupTableOrderingComposer
@@ -8031,28 +7822,10 @@ class $$DaysGroupTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$RoutinesTableOrderingComposer get routineId {
-    final $$RoutinesTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineId,
-      referencedTable: $db.routines,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutinesTableOrderingComposer(
-            $db: $db,
-            $table: $db.routines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
+  ColumnOrderings<int> get routineId => $composableBuilder(
+    column: $table.routineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DaysGroupTableAnnotationComposer
@@ -8082,53 +7855,8 @@ class $$DaysGroupTableAnnotationComposer
   GeneratedColumn<bool> get isSynced =>
       $composableBuilder(column: $table.isSynced, builder: (column) => column);
 
-  $$RoutinesTableAnnotationComposer get routineId {
-    final $$RoutinesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineId,
-      referencedTable: $db.routines,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutinesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.routines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<T> routineItemsRefs<T extends Object>(
-    Expression<T> Function($$RoutineItemsTableAnnotationComposer a) f,
-  ) {
-    final $$RoutineItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.dayId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
+  GeneratedColumn<int> get routineId =>
+      $composableBuilder(column: $table.routineId, builder: (column) => column);
 }
 
 class $$DaysGroupTableTableManager
@@ -8142,9 +7870,12 @@ class $$DaysGroupTableTableManager
           $$DaysGroupTableAnnotationComposer,
           $$DaysGroupTableCreateCompanionBuilder,
           $$DaysGroupTableUpdateCompanionBuilder,
-          (DaysGroupData, $$DaysGroupTableReferences),
+          (
+            DaysGroupData,
+            BaseReferences<_$AppDatabase, $DaysGroupTable, DaysGroupData>,
+          ),
           DaysGroupData,
-          PrefetchHooks Function({bool routineId, bool routineItemsRefs})
+          PrefetchHooks Function()
         > {
   $$DaysGroupTableTableManager(_$AppDatabase db, $DaysGroupTable table)
     : super(
@@ -8194,79 +7925,9 @@ class $$DaysGroupTableTableManager
                 routineId: routineId,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$DaysGroupTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback:
-              ({routineId = false, routineItemsRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (routineItemsRefs) db.routineItems,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (routineId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.routineId,
-                                    referencedTable: $$DaysGroupTableReferences
-                                        ._routineIdTable(db),
-                                    referencedColumn: $$DaysGroupTableReferences
-                                        ._routineIdTable(db)
-                                        .id,
-                                  )
-                                  as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (routineItemsRefs)
-                        await $_getPrefetchedData<
-                          DaysGroupData,
-                          $DaysGroupTable,
-                          RoutineItem
-                        >(
-                          currentTable: table,
-                          referencedTable: $$DaysGroupTableReferences
-                              ._routineItemsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$DaysGroupTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).routineItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.dayId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -8281,9 +7942,501 @@ typedef $$DaysGroupTableProcessedTableManager =
       $$DaysGroupTableAnnotationComposer,
       $$DaysGroupTableCreateCompanionBuilder,
       $$DaysGroupTableUpdateCompanionBuilder,
-      (DaysGroupData, $$DaysGroupTableReferences),
+      (
+        DaysGroupData,
+        BaseReferences<_$AppDatabase, $DaysGroupTable, DaysGroupData>,
+      ),
       DaysGroupData,
-      PrefetchHooks Function({bool routineId, bool routineItemsRefs})
+      PrefetchHooks Function()
+    >;
+typedef $$RoutineItemsTableCreateCompanionBuilder =
+    RoutineItemsCompanion Function({
+      Value<int> id,
+      Value<int?> apiId,
+      required int index,
+      Value<String?> notes,
+      Value<int> version,
+      Value<bool> isSynced,
+      required String exerciseId,
+      required int dayId,
+    });
+typedef $$RoutineItemsTableUpdateCompanionBuilder =
+    RoutineItemsCompanion Function({
+      Value<int> id,
+      Value<int?> apiId,
+      Value<int> index,
+      Value<String?> notes,
+      Value<int> version,
+      Value<bool> isSynced,
+      Value<String> exerciseId,
+      Value<int> dayId,
+    });
+
+class $$RoutineItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $RoutineItemsTable> {
+  $$RoutineItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get apiId => $composableBuilder(
+    column: $table.apiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get index => $composableBuilder(
+    column: $table.index,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dayId => $composableBuilder(
+    column: $table.dayId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RoutineItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RoutineItemsTable> {
+  $$RoutineItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get apiId => $composableBuilder(
+    column: $table.apiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get index => $composableBuilder(
+    column: $table.index,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dayId => $composableBuilder(
+    column: $table.dayId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RoutineItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RoutineItemsTable> {
+  $$RoutineItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get apiId =>
+      $composableBuilder(column: $table.apiId, builder: (column) => column);
+
+  GeneratedColumn<int> get index =>
+      $composableBuilder(column: $table.index, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dayId =>
+      $composableBuilder(column: $table.dayId, builder: (column) => column);
+}
+
+class $$RoutineItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutineItemsTable,
+          RoutineItem,
+          $$RoutineItemsTableFilterComposer,
+          $$RoutineItemsTableOrderingComposer,
+          $$RoutineItemsTableAnnotationComposer,
+          $$RoutineItemsTableCreateCompanionBuilder,
+          $$RoutineItemsTableUpdateCompanionBuilder,
+          (
+            RoutineItem,
+            BaseReferences<_$AppDatabase, $RoutineItemsTable, RoutineItem>,
+          ),
+          RoutineItem,
+          PrefetchHooks Function()
+        > {
+  $$RoutineItemsTableTableManager(_$AppDatabase db, $RoutineItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RoutineItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RoutineItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RoutineItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> apiId = const Value.absent(),
+                Value<int> index = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<String> exerciseId = const Value.absent(),
+                Value<int> dayId = const Value.absent(),
+              }) => RoutineItemsCompanion(
+                id: id,
+                apiId: apiId,
+                index: index,
+                notes: notes,
+                version: version,
+                isSynced: isSynced,
+                exerciseId: exerciseId,
+                dayId: dayId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> apiId = const Value.absent(),
+                required int index,
+                Value<String?> notes = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                required String exerciseId,
+                required int dayId,
+              }) => RoutineItemsCompanion.insert(
+                id: id,
+                apiId: apiId,
+                index: index,
+                notes: notes,
+                version: version,
+                isSynced: isSynced,
+                exerciseId: exerciseId,
+                dayId: dayId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RoutineItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutineItemsTable,
+      RoutineItem,
+      $$RoutineItemsTableFilterComposer,
+      $$RoutineItemsTableOrderingComposer,
+      $$RoutineItemsTableAnnotationComposer,
+      $$RoutineItemsTableCreateCompanionBuilder,
+      $$RoutineItemsTableUpdateCompanionBuilder,
+      (
+        RoutineItem,
+        BaseReferences<_$AppDatabase, $RoutineItemsTable, RoutineItem>,
+      ),
+      RoutineItem,
+      PrefetchHooks Function()
+    >;
+typedef $$RoutineSetsTableCreateCompanionBuilder =
+    RoutineSetsCompanion Function({
+      Value<int> id,
+      Value<int?> apiId,
+      required int roundIndex,
+      required int repsCount,
+      Value<int> version,
+      Value<bool> isSynced,
+      required int routineItemId,
+    });
+typedef $$RoutineSetsTableUpdateCompanionBuilder =
+    RoutineSetsCompanion Function({
+      Value<int> id,
+      Value<int?> apiId,
+      Value<int> roundIndex,
+      Value<int> repsCount,
+      Value<int> version,
+      Value<bool> isSynced,
+      Value<int> routineItemId,
+    });
+
+class $$RoutineSetsTableFilterComposer
+    extends Composer<_$AppDatabase, $RoutineSetsTable> {
+  $$RoutineSetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get apiId => $composableBuilder(
+    column: $table.apiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get roundIndex => $composableBuilder(
+    column: $table.roundIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repsCount => $composableBuilder(
+    column: $table.repsCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get routineItemId => $composableBuilder(
+    column: $table.routineItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RoutineSetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RoutineSetsTable> {
+  $$RoutineSetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get apiId => $composableBuilder(
+    column: $table.apiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get roundIndex => $composableBuilder(
+    column: $table.roundIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repsCount => $composableBuilder(
+    column: $table.repsCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get routineItemId => $composableBuilder(
+    column: $table.routineItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RoutineSetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RoutineSetsTable> {
+  $$RoutineSetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get apiId =>
+      $composableBuilder(column: $table.apiId, builder: (column) => column);
+
+  GeneratedColumn<int> get roundIndex => $composableBuilder(
+    column: $table.roundIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get repsCount =>
+      $composableBuilder(column: $table.repsCount, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
+  GeneratedColumn<int> get routineItemId => $composableBuilder(
+    column: $table.routineItemId,
+    builder: (column) => column,
+  );
+}
+
+class $$RoutineSetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutineSetsTable,
+          RoutineSet,
+          $$RoutineSetsTableFilterComposer,
+          $$RoutineSetsTableOrderingComposer,
+          $$RoutineSetsTableAnnotationComposer,
+          $$RoutineSetsTableCreateCompanionBuilder,
+          $$RoutineSetsTableUpdateCompanionBuilder,
+          (
+            RoutineSet,
+            BaseReferences<_$AppDatabase, $RoutineSetsTable, RoutineSet>,
+          ),
+          RoutineSet,
+          PrefetchHooks Function()
+        > {
+  $$RoutineSetsTableTableManager(_$AppDatabase db, $RoutineSetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RoutineSetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RoutineSetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RoutineSetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> apiId = const Value.absent(),
+                Value<int> roundIndex = const Value.absent(),
+                Value<int> repsCount = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<int> routineItemId = const Value.absent(),
+              }) => RoutineSetsCompanion(
+                id: id,
+                apiId: apiId,
+                roundIndex: roundIndex,
+                repsCount: repsCount,
+                version: version,
+                isSynced: isSynced,
+                routineItemId: routineItemId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> apiId = const Value.absent(),
+                required int roundIndex,
+                required int repsCount,
+                Value<int> version = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                required int routineItemId,
+              }) => RoutineSetsCompanion.insert(
+                id: id,
+                apiId: apiId,
+                roundIndex: roundIndex,
+                repsCount: repsCount,
+                version: version,
+                isSynced: isSynced,
+                routineItemId: routineItemId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RoutineSetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutineSetsTable,
+      RoutineSet,
+      $$RoutineSetsTableFilterComposer,
+      $$RoutineSetsTableOrderingComposer,
+      $$RoutineSetsTableAnnotationComposer,
+      $$RoutineSetsTableCreateCompanionBuilder,
+      $$RoutineSetsTableUpdateCompanionBuilder,
+      (
+        RoutineSet,
+        BaseReferences<_$AppDatabase, $RoutineSetsTable, RoutineSet>,
+      ),
+      RoutineSet,
+      PrefetchHooks Function()
     >;
 typedef $$ExercisesTableCreateCompanionBuilder =
     ExercisesCompanion Function({
@@ -8325,32 +8478,6 @@ typedef $$ExercisesTableUpdateCompanionBuilder =
       Value<DateTime> timestamp,
       Value<int> rowid,
     });
-
-final class $$ExercisesTableReferences
-    extends BaseReferences<_$AppDatabase, $ExercisesTable, Exercise> {
-  $$ExercisesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$RoutineItemsTable, List<RoutineItem>>
-  _routineItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.routineItems,
-    aliasName: $_aliasNameGenerator(
-      db.exercises.apiId,
-      db.routineItems.exerciseId,
-    ),
-  );
-
-  $$RoutineItemsTableProcessedTableManager get routineItemsRefs {
-    final manager = $$RoutineItemsTableTableManager($_db, $_db.routineItems)
-        .filter(
-          (f) => f.exerciseId.apiId.sqlEquals($_itemColumn<String>('api_id')!),
-        );
-
-    final cache = $_typedResult.readTableOrNull(_routineItemsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$ExercisesTableFilterComposer
     extends Composer<_$AppDatabase, $ExercisesTable> {
@@ -8440,31 +8567,6 @@ class $$ExercisesTableFilterComposer
     column: $table.timestamp,
     builder: (column) => ColumnFilters(column),
   );
-
-  Expression<bool> routineItemsRefs(
-    Expression<bool> Function($$RoutineItemsTableFilterComposer f) f,
-  ) {
-    final $$RoutineItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.apiId,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.exerciseId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ExercisesTableOrderingComposer
@@ -8631,31 +8733,6 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get timestamp =>
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
-
-  Expression<T> routineItemsRefs<T extends Object>(
-    Expression<T> Function($$RoutineItemsTableAnnotationComposer a) f,
-  ) {
-    final $$RoutineItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.apiId,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.exerciseId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ExercisesTableTableManager
@@ -8669,9 +8746,9 @@ class $$ExercisesTableTableManager
           $$ExercisesTableAnnotationComposer,
           $$ExercisesTableCreateCompanionBuilder,
           $$ExercisesTableUpdateCompanionBuilder,
-          (Exercise, $$ExercisesTableReferences),
+          (Exercise, BaseReferences<_$AppDatabase, $ExercisesTable, Exercise>),
           Exercise,
-          PrefetchHooks Function({bool routineItemsRefs})
+          PrefetchHooks Function()
         > {
   $$ExercisesTableTableManager(_$AppDatabase db, $ExercisesTable table)
     : super(
@@ -8761,45 +8838,9 @@ class $$ExercisesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$ExercisesTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({routineItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (routineItemsRefs) db.routineItems],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (routineItemsRefs)
-                    await $_getPrefetchedData<
-                      Exercise,
-                      $ExercisesTable,
-                      RoutineItem
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ExercisesTableReferences
-                          ._routineItemsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ExercisesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).routineItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.exerciseId == item.apiId,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -8814,928 +8855,9 @@ typedef $$ExercisesTableProcessedTableManager =
       $$ExercisesTableAnnotationComposer,
       $$ExercisesTableCreateCompanionBuilder,
       $$ExercisesTableUpdateCompanionBuilder,
-      (Exercise, $$ExercisesTableReferences),
+      (Exercise, BaseReferences<_$AppDatabase, $ExercisesTable, Exercise>),
       Exercise,
-      PrefetchHooks Function({bool routineItemsRefs})
-    >;
-typedef $$RoutineItemsTableCreateCompanionBuilder =
-    RoutineItemsCompanion Function({
-      Value<int> id,
-      Value<int?> apiId,
-      required int index,
-      Value<String?> notes,
-      Value<int> version,
-      Value<bool> isSynced,
-      required String exerciseId,
-      required int dayId,
-    });
-typedef $$RoutineItemsTableUpdateCompanionBuilder =
-    RoutineItemsCompanion Function({
-      Value<int> id,
-      Value<int?> apiId,
-      Value<int> index,
-      Value<String?> notes,
-      Value<int> version,
-      Value<bool> isSynced,
-      Value<String> exerciseId,
-      Value<int> dayId,
-    });
-
-final class $$RoutineItemsTableReferences
-    extends BaseReferences<_$AppDatabase, $RoutineItemsTable, RoutineItem> {
-  $$RoutineItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $ExercisesTable _exerciseIdTable(_$AppDatabase db) =>
-      db.exercises.createAlias(
-        $_aliasNameGenerator(db.routineItems.exerciseId, db.exercises.apiId),
-      );
-
-  $$ExercisesTableProcessedTableManager get exerciseId {
-    final $_column = $_itemColumn<String>('exercise_id')!;
-
-    final manager = $$ExercisesTableTableManager(
-      $_db,
-      $_db.exercises,
-    ).filter((f) => f.apiId.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_exerciseIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $DaysGroupTable _dayIdTable(_$AppDatabase db) =>
-      db.daysGroup.createAlias(
-        $_aliasNameGenerator(db.routineItems.dayId, db.daysGroup.id),
-      );
-
-  $$DaysGroupTableProcessedTableManager get dayId {
-    final $_column = $_itemColumn<int>('day_id')!;
-
-    final manager = $$DaysGroupTableTableManager(
-      $_db,
-      $_db.daysGroup,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_dayIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<$RoutineSetsTable, List<RoutineSet>>
-  _routineSetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.routineSets,
-    aliasName: $_aliasNameGenerator(
-      db.routineItems.id,
-      db.routineSets.routineItemId,
-    ),
-  );
-
-  $$RoutineSetsTableProcessedTableManager get routineSetsRefs {
-    final manager = $$RoutineSetsTableTableManager(
-      $_db,
-      $_db.routineSets,
-    ).filter((f) => f.routineItemId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_routineSetsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$RoutineItemsTableFilterComposer
-    extends Composer<_$AppDatabase, $RoutineItemsTable> {
-  $$RoutineItemsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get apiId => $composableBuilder(
-    column: $table.apiId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get index => $composableBuilder(
-    column: $table.index,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$ExercisesTableFilterComposer get exerciseId {
-    final $$ExercisesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.exerciseId,
-      referencedTable: $db.exercises,
-      getReferencedColumn: (t) => t.apiId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ExercisesTableFilterComposer(
-            $db: $db,
-            $table: $db.exercises,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$DaysGroupTableFilterComposer get dayId {
-    final $$DaysGroupTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.dayId,
-      referencedTable: $db.daysGroup,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DaysGroupTableFilterComposer(
-            $db: $db,
-            $table: $db.daysGroup,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<bool> routineSetsRefs(
-    Expression<bool> Function($$RoutineSetsTableFilterComposer f) f,
-  ) {
-    final $$RoutineSetsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.routineSets,
-      getReferencedColumn: (t) => t.routineItemId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineSetsTableFilterComposer(
-            $db: $db,
-            $table: $db.routineSets,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RoutineItemsTableOrderingComposer
-    extends Composer<_$AppDatabase, $RoutineItemsTable> {
-  $$RoutineItemsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get apiId => $composableBuilder(
-    column: $table.apiId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get index => $composableBuilder(
-    column: $table.index,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$ExercisesTableOrderingComposer get exerciseId {
-    final $$ExercisesTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.exerciseId,
-      referencedTable: $db.exercises,
-      getReferencedColumn: (t) => t.apiId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ExercisesTableOrderingComposer(
-            $db: $db,
-            $table: $db.exercises,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$DaysGroupTableOrderingComposer get dayId {
-    final $$DaysGroupTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.dayId,
-      referencedTable: $db.daysGroup,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DaysGroupTableOrderingComposer(
-            $db: $db,
-            $table: $db.daysGroup,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$RoutineItemsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $RoutineItemsTable> {
-  $$RoutineItemsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<int> get apiId =>
-      $composableBuilder(column: $table.apiId, builder: (column) => column);
-
-  GeneratedColumn<int> get index =>
-      $composableBuilder(column: $table.index, builder: (column) => column);
-
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
-
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
-
-  GeneratedColumn<bool> get isSynced =>
-      $composableBuilder(column: $table.isSynced, builder: (column) => column);
-
-  $$ExercisesTableAnnotationComposer get exerciseId {
-    final $$ExercisesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.exerciseId,
-      referencedTable: $db.exercises,
-      getReferencedColumn: (t) => t.apiId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ExercisesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.exercises,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$DaysGroupTableAnnotationComposer get dayId {
-    final $$DaysGroupTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.dayId,
-      referencedTable: $db.daysGroup,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DaysGroupTableAnnotationComposer(
-            $db: $db,
-            $table: $db.daysGroup,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<T> routineSetsRefs<T extends Object>(
-    Expression<T> Function($$RoutineSetsTableAnnotationComposer a) f,
-  ) {
-    final $$RoutineSetsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.routineSets,
-      getReferencedColumn: (t) => t.routineItemId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineSetsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.routineSets,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RoutineItemsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $RoutineItemsTable,
-          RoutineItem,
-          $$RoutineItemsTableFilterComposer,
-          $$RoutineItemsTableOrderingComposer,
-          $$RoutineItemsTableAnnotationComposer,
-          $$RoutineItemsTableCreateCompanionBuilder,
-          $$RoutineItemsTableUpdateCompanionBuilder,
-          (RoutineItem, $$RoutineItemsTableReferences),
-          RoutineItem,
-          PrefetchHooks Function({
-            bool exerciseId,
-            bool dayId,
-            bool routineSetsRefs,
-          })
-        > {
-  $$RoutineItemsTableTableManager(_$AppDatabase db, $RoutineItemsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$RoutineItemsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$RoutineItemsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$RoutineItemsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int?> apiId = const Value.absent(),
-                Value<int> index = const Value.absent(),
-                Value<String?> notes = const Value.absent(),
-                Value<int> version = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-                Value<String> exerciseId = const Value.absent(),
-                Value<int> dayId = const Value.absent(),
-              }) => RoutineItemsCompanion(
-                id: id,
-                apiId: apiId,
-                index: index,
-                notes: notes,
-                version: version,
-                isSynced: isSynced,
-                exerciseId: exerciseId,
-                dayId: dayId,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int?> apiId = const Value.absent(),
-                required int index,
-                Value<String?> notes = const Value.absent(),
-                Value<int> version = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-                required String exerciseId,
-                required int dayId,
-              }) => RoutineItemsCompanion.insert(
-                id: id,
-                apiId: apiId,
-                index: index,
-                notes: notes,
-                version: version,
-                isSynced: isSynced,
-                exerciseId: exerciseId,
-                dayId: dayId,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$RoutineItemsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({exerciseId = false, dayId = false, routineSetsRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (routineSetsRefs) db.routineSets,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (exerciseId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.exerciseId,
-                                    referencedTable:
-                                        $$RoutineItemsTableReferences
-                                            ._exerciseIdTable(db),
-                                    referencedColumn:
-                                        $$RoutineItemsTableReferences
-                                            ._exerciseIdTable(db)
-                                            .apiId,
-                                  )
-                                  as T;
-                        }
-                        if (dayId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.dayId,
-                                    referencedTable:
-                                        $$RoutineItemsTableReferences
-                                            ._dayIdTable(db),
-                                    referencedColumn:
-                                        $$RoutineItemsTableReferences
-                                            ._dayIdTable(db)
-                                            .id,
-                                  )
-                                  as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (routineSetsRefs)
-                        await $_getPrefetchedData<
-                          RoutineItem,
-                          $RoutineItemsTable,
-                          RoutineSet
-                        >(
-                          currentTable: table,
-                          referencedTable: $$RoutineItemsTableReferences
-                              ._routineSetsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$RoutineItemsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).routineSetsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.routineItemId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$RoutineItemsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $RoutineItemsTable,
-      RoutineItem,
-      $$RoutineItemsTableFilterComposer,
-      $$RoutineItemsTableOrderingComposer,
-      $$RoutineItemsTableAnnotationComposer,
-      $$RoutineItemsTableCreateCompanionBuilder,
-      $$RoutineItemsTableUpdateCompanionBuilder,
-      (RoutineItem, $$RoutineItemsTableReferences),
-      RoutineItem,
-      PrefetchHooks Function({
-        bool exerciseId,
-        bool dayId,
-        bool routineSetsRefs,
-      })
-    >;
-typedef $$RoutineSetsTableCreateCompanionBuilder =
-    RoutineSetsCompanion Function({
-      Value<int> id,
-      Value<int?> apiId,
-      required int roundIndex,
-      required int repsCount,
-      Value<int> version,
-      Value<bool> isSynced,
-      required int routineItemId,
-    });
-typedef $$RoutineSetsTableUpdateCompanionBuilder =
-    RoutineSetsCompanion Function({
-      Value<int> id,
-      Value<int?> apiId,
-      Value<int> roundIndex,
-      Value<int> repsCount,
-      Value<int> version,
-      Value<bool> isSynced,
-      Value<int> routineItemId,
-    });
-
-final class $$RoutineSetsTableReferences
-    extends BaseReferences<_$AppDatabase, $RoutineSetsTable, RoutineSet> {
-  $$RoutineSetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $RoutineItemsTable _routineItemIdTable(_$AppDatabase db) =>
-      db.routineItems.createAlias(
-        $_aliasNameGenerator(db.routineSets.routineItemId, db.routineItems.id),
-      );
-
-  $$RoutineItemsTableProcessedTableManager get routineItemId {
-    final $_column = $_itemColumn<int>('routine_item_id')!;
-
-    final manager = $$RoutineItemsTableTableManager(
-      $_db,
-      $_db.routineItems,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_routineItemIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$RoutineSetsTableFilterComposer
-    extends Composer<_$AppDatabase, $RoutineSetsTable> {
-  $$RoutineSetsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get apiId => $composableBuilder(
-    column: $table.apiId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get roundIndex => $composableBuilder(
-    column: $table.roundIndex,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get repsCount => $composableBuilder(
-    column: $table.repsCount,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$RoutineItemsTableFilterComposer get routineItemId {
-    final $$RoutineItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineItemId,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$RoutineSetsTableOrderingComposer
-    extends Composer<_$AppDatabase, $RoutineSetsTable> {
-  $$RoutineSetsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get apiId => $composableBuilder(
-    column: $table.apiId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get roundIndex => $composableBuilder(
-    column: $table.roundIndex,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get repsCount => $composableBuilder(
-    column: $table.repsCount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$RoutineItemsTableOrderingComposer get routineItemId {
-    final $$RoutineItemsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineItemId,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableOrderingComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$RoutineSetsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $RoutineSetsTable> {
-  $$RoutineSetsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<int> get apiId =>
-      $composableBuilder(column: $table.apiId, builder: (column) => column);
-
-  GeneratedColumn<int> get roundIndex => $composableBuilder(
-    column: $table.roundIndex,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get repsCount =>
-      $composableBuilder(column: $table.repsCount, builder: (column) => column);
-
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
-
-  GeneratedColumn<bool> get isSynced =>
-      $composableBuilder(column: $table.isSynced, builder: (column) => column);
-
-  $$RoutineItemsTableAnnotationComposer get routineItemId {
-    final $$RoutineItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.routineItemId,
-      referencedTable: $db.routineItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RoutineItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.routineItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$RoutineSetsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $RoutineSetsTable,
-          RoutineSet,
-          $$RoutineSetsTableFilterComposer,
-          $$RoutineSetsTableOrderingComposer,
-          $$RoutineSetsTableAnnotationComposer,
-          $$RoutineSetsTableCreateCompanionBuilder,
-          $$RoutineSetsTableUpdateCompanionBuilder,
-          (RoutineSet, $$RoutineSetsTableReferences),
-          RoutineSet,
-          PrefetchHooks Function({bool routineItemId})
-        > {
-  $$RoutineSetsTableTableManager(_$AppDatabase db, $RoutineSetsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$RoutineSetsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$RoutineSetsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$RoutineSetsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int?> apiId = const Value.absent(),
-                Value<int> roundIndex = const Value.absent(),
-                Value<int> repsCount = const Value.absent(),
-                Value<int> version = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-                Value<int> routineItemId = const Value.absent(),
-              }) => RoutineSetsCompanion(
-                id: id,
-                apiId: apiId,
-                roundIndex: roundIndex,
-                repsCount: repsCount,
-                version: version,
-                isSynced: isSynced,
-                routineItemId: routineItemId,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int?> apiId = const Value.absent(),
-                required int roundIndex,
-                required int repsCount,
-                Value<int> version = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-                required int routineItemId,
-              }) => RoutineSetsCompanion.insert(
-                id: id,
-                apiId: apiId,
-                roundIndex: roundIndex,
-                repsCount: repsCount,
-                version: version,
-                isSynced: isSynced,
-                routineItemId: routineItemId,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$RoutineSetsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({routineItemId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (routineItemId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.routineItemId,
-                                referencedTable: $$RoutineSetsTableReferences
-                                    ._routineItemIdTable(db),
-                                referencedColumn: $$RoutineSetsTableReferences
-                                    ._routineItemIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$RoutineSetsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $RoutineSetsTable,
-      RoutineSet,
-      $$RoutineSetsTableFilterComposer,
-      $$RoutineSetsTableOrderingComposer,
-      $$RoutineSetsTableAnnotationComposer,
-      $$RoutineSetsTableCreateCompanionBuilder,
-      $$RoutineSetsTableUpdateCompanionBuilder,
-      (RoutineSet, $$RoutineSetsTableReferences),
-      RoutineSet,
-      PrefetchHooks Function({bool routineItemId})
+      PrefetchHooks Function()
     >;
 typedef $$TSessionsTableCreateCompanionBuilder =
     TSessionsCompanion Function({
@@ -9761,30 +8883,6 @@ typedef $$TSessionsTableUpdateCompanionBuilder =
       Value<int> version,
       Value<bool> isSynced,
     });
-
-final class $$TSessionsTableReferences
-    extends BaseReferences<_$AppDatabase, $TSessionsTable, TSession> {
-  $$TSessionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$TLogsTable, List<TLog>> _tLogsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.tLogs,
-    aliasName: $_aliasNameGenerator(db.tSessions.tsId, db.tLogs.sessionId),
-  );
-
-  $$TLogsTableProcessedTableManager get tLogsRefs {
-    final manager = $$TLogsTableTableManager(
-      $_db,
-      $_db.tLogs,
-    ).filter((f) => f.sessionId.tsId.sqlEquals($_itemColumn<int>('ts_id')!));
-
-    final cache = $_typedResult.readTableOrNull(_tLogsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$TSessionsTableFilterComposer
     extends Composer<_$AppDatabase, $TSessionsTable> {
@@ -9839,31 +8937,6 @@ class $$TSessionsTableFilterComposer
     column: $table.isSynced,
     builder: (column) => ColumnFilters(column),
   );
-
-  Expression<bool> tLogsRefs(
-    Expression<bool> Function($$TLogsTableFilterComposer f) f,
-  ) {
-    final $$TLogsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.tsId,
-      referencedTable: $db.tLogs,
-      getReferencedColumn: (t) => t.sessionId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TLogsTableFilterComposer(
-            $db: $db,
-            $table: $db.tLogs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$TSessionsTableOrderingComposer
@@ -9958,31 +9031,6 @@ class $$TSessionsTableAnnotationComposer
 
   GeneratedColumn<bool> get isSynced =>
       $composableBuilder(column: $table.isSynced, builder: (column) => column);
-
-  Expression<T> tLogsRefs<T extends Object>(
-    Expression<T> Function($$TLogsTableAnnotationComposer a) f,
-  ) {
-    final $$TLogsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.tsId,
-      referencedTable: $db.tLogs,
-      getReferencedColumn: (t) => t.sessionId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TLogsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.tLogs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$TSessionsTableTableManager
@@ -9996,9 +9044,9 @@ class $$TSessionsTableTableManager
           $$TSessionsTableAnnotationComposer,
           $$TSessionsTableCreateCompanionBuilder,
           $$TSessionsTableUpdateCompanionBuilder,
-          (TSession, $$TSessionsTableReferences),
+          (TSession, BaseReferences<_$AppDatabase, $TSessionsTable, TSession>),
           TSession,
-          PrefetchHooks Function({bool tLogsRefs})
+          PrefetchHooks Function()
         > {
   $$TSessionsTableTableManager(_$AppDatabase db, $TSessionsTable table)
     : super(
@@ -10056,37 +9104,9 @@ class $$TSessionsTableTableManager
                 isSynced: isSynced,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$TSessionsTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({tLogsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (tLogsRefs) db.tLogs],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (tLogsRefs)
-                    await $_getPrefetchedData<TSession, $TSessionsTable, TLog>(
-                      currentTable: table,
-                      referencedTable: $$TSessionsTableReferences
-                          ._tLogsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$TSessionsTableReferences(db, table, p0).tLogsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.sessionId == item.tsId,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -10101,9 +9121,9 @@ typedef $$TSessionsTableProcessedTableManager =
       $$TSessionsTableAnnotationComposer,
       $$TSessionsTableCreateCompanionBuilder,
       $$TSessionsTableUpdateCompanionBuilder,
-      (TSession, $$TSessionsTableReferences),
+      (TSession, BaseReferences<_$AppDatabase, $TSessionsTable, TSession>),
       TSession,
-      PrefetchHooks Function({bool tLogsRefs})
+      PrefetchHooks Function()
     >;
 typedef $$TLogsTableCreateCompanionBuilder =
     TLogsCompanion Function({
@@ -10135,28 +9155,6 @@ typedef $$TLogsTableUpdateCompanionBuilder =
       Value<bool> isSynced,
       Value<int> sessionId,
     });
-
-final class $$TLogsTableReferences
-    extends BaseReferences<_$AppDatabase, $TLogsTable, TLog> {
-  $$TLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $TSessionsTable _sessionIdTable(_$AppDatabase db) => db.tSessions
-      .createAlias($_aliasNameGenerator(db.tLogs.sessionId, db.tSessions.tsId));
-
-  $$TSessionsTableProcessedTableManager get sessionId {
-    final $_column = $_itemColumn<int>('session_id')!;
-
-    final manager = $$TSessionsTableTableManager(
-      $_db,
-      $_db.tSessions,
-    ).filter((f) => f.tsId.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
 
 class $$TLogsTableFilterComposer extends Composer<_$AppDatabase, $TLogsTable> {
   $$TLogsTableFilterComposer({
@@ -10221,28 +9219,10 @@ class $$TLogsTableFilterComposer extends Composer<_$AppDatabase, $TLogsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  $$TSessionsTableFilterComposer get sessionId {
-    final $$TSessionsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.sessionId,
-      referencedTable: $db.tSessions,
-      getReferencedColumn: (t) => t.tsId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TSessionsTableFilterComposer(
-            $db: $db,
-            $table: $db.tSessions,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
+  ColumnFilters<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TLogsTableOrderingComposer
@@ -10309,28 +9289,10 @@ class $$TLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$TSessionsTableOrderingComposer get sessionId {
-    final $$TSessionsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.sessionId,
-      referencedTable: $db.tSessions,
-      getReferencedColumn: (t) => t.tsId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TSessionsTableOrderingComposer(
-            $db: $db,
-            $table: $db.tSessions,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
+  ColumnOrderings<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TLogsTableAnnotationComposer
@@ -10383,28 +9345,8 @@ class $$TLogsTableAnnotationComposer
   GeneratedColumn<bool> get isSynced =>
       $composableBuilder(column: $table.isSynced, builder: (column) => column);
 
-  $$TSessionsTableAnnotationComposer get sessionId {
-    final $$TSessionsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.sessionId,
-      referencedTable: $db.tSessions,
-      getReferencedColumn: (t) => t.tsId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TSessionsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.tSessions,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
+  GeneratedColumn<int> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
 }
 
 class $$TLogsTableTableManager
@@ -10418,9 +9360,9 @@ class $$TLogsTableTableManager
           $$TLogsTableAnnotationComposer,
           $$TLogsTableCreateCompanionBuilder,
           $$TLogsTableUpdateCompanionBuilder,
-          (TLog, $$TLogsTableReferences),
+          (TLog, BaseReferences<_$AppDatabase, $TLogsTable, TLog>),
           TLog,
-          PrefetchHooks Function({bool sessionId})
+          PrefetchHooks Function()
         > {
   $$TLogsTableTableManager(_$AppDatabase db, $TLogsTable table)
     : super(
@@ -10490,52 +9432,9 @@ class $$TLogsTableTableManager
                 sessionId: sessionId,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) =>
-                    (e.readTable(table), $$TLogsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({sessionId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (sessionId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.sessionId,
-                                referencedTable: $$TLogsTableReferences
-                                    ._sessionIdTable(db),
-                                referencedColumn: $$TLogsTableReferences
-                                    ._sessionIdTable(db)
-                                    .tsId,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -10550,9 +9449,9 @@ typedef $$TLogsTableProcessedTableManager =
       $$TLogsTableAnnotationComposer,
       $$TLogsTableCreateCompanionBuilder,
       $$TLogsTableUpdateCompanionBuilder,
-      (TLog, $$TLogsTableReferences),
+      (TLog, BaseReferences<_$AppDatabase, $TLogsTable, TLog>),
       TLog,
-      PrefetchHooks Function({bool sessionId})
+      PrefetchHooks Function()
     >;
 typedef $$MeasurementsTableCreateCompanionBuilder =
     MeasurementsCompanion Function({
@@ -11799,12 +10698,12 @@ class $AppDatabaseManager {
       $$RoutinesTableTableManager(_db, _db.routines);
   $$DaysGroupTableTableManager get daysGroup =>
       $$DaysGroupTableTableManager(_db, _db.daysGroup);
-  $$ExercisesTableTableManager get exercises =>
-      $$ExercisesTableTableManager(_db, _db.exercises);
   $$RoutineItemsTableTableManager get routineItems =>
       $$RoutineItemsTableTableManager(_db, _db.routineItems);
   $$RoutineSetsTableTableManager get routineSets =>
       $$RoutineSetsTableTableManager(_db, _db.routineSets);
+  $$ExercisesTableTableManager get exercises =>
+      $$ExercisesTableTableManager(_db, _db.exercises);
   $$TSessionsTableTableManager get tSessions =>
       $$TSessionsTableTableManager(_db, _db.tSessions);
   $$TLogsTableTableManager get tLogs =>

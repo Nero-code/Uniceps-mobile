@@ -11,7 +11,7 @@ class SyncOrchestrator {
   final IngredientsLibrarySyncService _ingredientsSync;
   final DietLogsSyncService _dietLogsSync;
   final TSessionSyncService _tSessionSync;
-  final DeviceInfoSyncService _deviceInfoSync;
+  final DeviceInfoSyncService deviceInfoSync;
   final MeasurementsSyncService _measurementsSync;
   final DeleteSyncOrchestrator _deleteSync;
   final AppConfigsService _appConfigsService;
@@ -20,7 +20,7 @@ class SyncOrchestrator {
     required IngredientsLibrarySyncService ingredientsSync,
     required DietLogsSyncService dietLogsSync,
     required TSessionSyncService tSessionSync,
-    required DeviceInfoSyncService deviceInfoSync,
+    required this.deviceInfoSync,
     required MeasurementsSyncService measurementsSync,
     required DeleteSyncOrchestrator deleteSync,
     required AppConfigsService appConfigsService,
@@ -28,7 +28,6 @@ class SyncOrchestrator {
        _ingredientsSync = ingredientsSync,
        _dietLogsSync = dietLogsSync,
        _tSessionSync = tSessionSync,
-       _deviceInfoSync = deviceInfoSync,
        _deleteSync = deleteSync,
        _measurementsSync = measurementsSync;
 
@@ -53,7 +52,7 @@ class SyncOrchestrator {
   Future<void> syncDeviceInfo() async {
     try {
       logger.d('Syncing Device Info...');
-      await _deviceInfoSync.checkStatusThenSync();
+      await deviceInfoSync.checkStatusThenSync();
     } catch (e) {
       logger.e('Device info sync failed', error: e);
     }

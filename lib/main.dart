@@ -2,7 +2,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:uniceps/app/data/services/sync/sync_orchestrator.dart';
+import 'package:uniceps/app/data/services/token/token_service_simple.dart';
 import 'package:uniceps/app/presentation/auth/screens/email_auth_screen.dart';
 import 'package:uniceps/app/presentation/blocs/account/account_cubit.dart';
 import 'package:uniceps/app/presentation/blocs/app_config/app_config_cubit.dart';
@@ -27,14 +30,61 @@ import 'package:uniceps/app/presentation/settings/screens/about_screen.dart';
 import 'package:uniceps/app/presentation/settings/screens/settings_screen.dart';
 import 'package:uniceps/app/services/file_handler_service.dart';
 import 'package:uniceps/app/services/notification_service.dart';
+import 'package:uniceps/app/services/scheduler.dart';
 import 'package:uniceps/core/Themes/light_theme.dart';
 import 'package:uniceps/core/logging/app_logger.dart';
 import 'package:uniceps/firebase_options.dart';
 import 'package:uniceps/injection_dependency.dart' as di;
 import 'package:uniceps/l10n/app_localizations.dart';
 import 'package:uniceps/splash.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'core/constants/app_routes.dart';
+
+/// Top-level callback dispatcher for WorkManager.
+/// Must be outside any class or static, and marked with @pragma('vm:entry-point').
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    try {
+      logger.i('Scheduler: Started background task: $task');
+      // 1. Initialize Flutter bindings & Hive in this background isolate
+      WidgetsFlutterBinding.ensureInitialized();
+      await Hive.initFlutter();
+
+      // 2. Initialize Dependency Injection (GetIt) if not already initialized
+      await di.init();
+
+      logger.i('Scheduler: Before SyncAll()');
+
+      switch (task) {
+        // Perform your background task here
+        case Scheduler.syncTaskKey:
+          // 3. Resolve your UseCase/Service from GetIt
+          logger.i('Scheduler: Executing background sync task...');
+          final syncOrchestrator = di.sl<SyncOrchestrator>();
+          await syncOrchestrator.syncAll();
+          logger.i('Executing background sync task...');
+
+          break;
+        case Scheduler.lastSeenTaskKey:
+          logger.i('Scheduler: lastSeenTaskKey background task: $task');
+
+          final tokenService = di.sl<SimpleTokenService>();
+          await tokenService.validateToken();
+          logger.i('lastSeenTaskKey DONE!');
+          break;
+        default:
+          logger.w('Scheduler: Unknown background task: $task');
+          break;
+      }
+      return Future.value(true);
+    } catch (e) {
+      logger.e('Scheduler: Error executing background task: $e');
+      return Future.value(false);
+    }
+  });
+}
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -66,28 +116,20 @@ void main() async {
   await Hive.initFlutter();
   await di.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final googleSignIn = GoogleSignIn.instance;
+  await googleSignIn.initialize(serverClientId: const String.fromEnvironment('GOOGLE_WEB_CLIENT_ID'));
 
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  await Scheduler.initialize(callbackDispatcher);
+  await Scheduler.schedulePeriodicTask();
 
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    announcement: false,
-    badge: true,
-    carPlay: false,
-    criticalAlert: false,
-    provisional: false,
-    sound: true,
-  );
-  final notificationService = NotificationService(configsService: di.sl());
+  // final notificationService = NotificationService(configsService: di.sl());
+  final notificationService = NotificationService();
   await NotificationService.init();
 
-  FileHandlerService().init();
-
-  // di.sl<DietService>().syncIngredients();
-
-  debugPrint('User granted permission: ${settings.authorizationStatus}');
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   FirebaseMessaging.onMessage.listen(notificationService.handleForegroundNotification);
+
+  FileHandlerService().init();
 
   runApp(const MyApp());
 }
@@ -100,14 +142,19 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => AccountCubit(accountUsecases: di.sl(), syncOrchestrator: di.sl())..getUserAccount(),
+          create: (context) =>
+              AccountCubit(accountUsecases: di.sl(), syncOrchestrator: di.sl(), authUsecases: di.sl())
+                ..getUserAccount(),
           lazy: false,
         ),
         BlocProvider(create: (context) => ProfileCubit(di.sl())..getProfile(), lazy: false),
         BlocProvider(create: (context) => MembershipBloc(di.sl())..add(const .getCurrentPlan()), lazy: false),
 
         BlocProvider(create: (context) => CurrentRoutineCubit(commands: di.sl())..getCurrentRoutine(), lazy: false),
-        BlocProvider(create: (context) => SessionBloc(commands: di.sl())..add(const .getLastActiveSession())),
+        BlocProvider(
+          create: (context) =>
+              SessionBloc(commands: di.sl(), reminderService: di.sl())..add(const .getLastActiveSession()),
+        ),
 
         BlocProvider(create: (context) => AppConfigCubit(appConfigsService: di.sl())..loadConfigs(), lazy: false),
         BlocProvider(create: (context) => DailyQuoteCubit(di.sl())..getQuote()),

@@ -24,13 +24,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signin => 'Sign in';
 
   @override
+  String get signInWithGoogle => 'Sign In With Google';
+
+  @override
   String get login => 'Login';
 
   @override
   String get forgotPassword => 'Forgot Password?';
 
   @override
-  String get email => 'Email';
+  String get email => 'Email Address';
 
   @override
   String get emailError => 'Please enter your E-mail Address';
@@ -48,7 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyCode => 'Verify Code';
 
   @override
-  String get code => 'Code';
+  String get code => 'Verification Code';
 
   @override
   String get codeError => 'Invalid Code!';
@@ -69,6 +72,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setRepsError => 'Enter a valid number!';
 
   @override
+  String get welcomeBack => 'Welcome Back';
+
+  @override
+  String get checkYourEmail => 'Check Your Email';
+
+  @override
+  String get signinSubtitle =>
+      'Sign in to access your workout routines and progress';
+
+  @override
+  String get codeSentSubtitle =>
+      'Enter the 6-digit verification code sent to your inbox';
+
+  @override
+  String get codeSentNoticePrefix => 'Verification code sent to ';
+
+  @override
+  String get codeSentNoticeSuffix =>
+      '. Please check your inbox or spam folder.';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get sendCode => 'Send Code';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationSettings => 'Notification Settings';
+
+  @override
+  String get workoutNotifications => 'Workout Notifications';
+
+  @override
+  String get measurementNotifications => 'Measurement Notifications';
+
+  @override
   String get ok => 'OK';
 
   @override
@@ -76,6 +118,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get or => 'OR';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get ready => 'Ready';
 
   @override
   String get cancel => 'Cancel';
@@ -1328,4 +1376,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metabolism => 'Metabolism';
+
+  @override
+  String get workoutReminderTitle => 'Workout starting soon';
+
+  @override
+  String get workoutReminderBody => 'Your usual workout starts in 60 minutes.';
+
+  @override
+  String get measurementReminderTitle => 'Monthly body measurements';
+
+  @override
+  String get measurementReminderBody =>
+      'Month-end is approaching—log your body measurements.';
 }

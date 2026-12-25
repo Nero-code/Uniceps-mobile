@@ -8,6 +8,7 @@ import 'package:uniceps/core/constants/api_routes.dart';
 abstract class IAccountRemoteSource {
   Future<MembershipModel> getUserMembership();
   Future<PlanModel> getPlans();
+  Future<void> logout();
 
   Future<PaymentResponse> buyPlan(PlanItemModel item);
 }
@@ -33,5 +34,10 @@ class AccountRemoteSource implements IAccountRemoteSource {
       "planItemId": item.id,
     }, fromJson: PaymentResponse.fromJson);
     return res!;
+  }
+
+  @override
+  Future<void> logout() async {
+    await _clientHelper.postHandler(ApiRoutes.domain, ApiRoutes.logout, {});
   }
 }

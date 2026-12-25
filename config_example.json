@@ -1,5 +1,7 @@
 {
   "API_URL": "api@example.com",
   "TELEGRAM": "https://t.me/telegram_bot",
-  "VERSION": "v2.1.11"
+  "GOOGLE_ANDROID_CLIENT_ID": "",
+  "GOOGLE_WEB_CLIENT_ID": "http://xxxx.apps.googleusercontent.com",
+  "VERSION_SUFFIX": "_flavor"
 }
